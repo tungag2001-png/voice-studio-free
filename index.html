@@ -20,8 +20,10 @@
 <label for="accessToken">Mã truy cập cá nhân (do bạn tự đặt)</label>
 <input id="accessToken" type="password" placeholder="Nhập mã bí mật đã cấu hình trên Cloudflare" autocomplete="off" style="width:100%;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px;margin:7px 0 12px">
 <label for="aiVoice">Voice ID ElevenLabs</label>
-<input id="aiVoice" type="text" placeholder="Dán Voice ID của giọng bạn chọn" autocomplete="off" style="width:100%;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px;margin:7px 0 12px">
+<input id="aiVoice" type="text" placeholder="Mặc định: Tung Dang · nam miền Bắc · trầm ấm" autocomplete="off" style="width:100%;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px;margin:7px 0 12px">
+<p class="hint">Giọng mặc định: <strong>Tung Dang</strong> · Nam miền Bắc · trầm ấm, vang; phù hợp giọng kể chuyện và đọc nội dung dài. Bạn có thể đổi giọng sau khi tải danh sách.</p>
 <div class="buttons" style="margin:0 0 12px">
+  <button id="aiWarmPreset" type="button">Đặt giọng nam trầm ấm</button>
   <button id="aiHealth" type="button">Kiểm tra máy chủ</button>
   <button id="aiLoadVoices" type="button">Tải giọng tiếng Việt</button>
 </div>
@@ -29,9 +31,9 @@
 <audio id="aiVoicePreview" class="hidden" controls playsinline style="width:100%;margin:0 0 12px"></audio>
 <label for="aiModel">Mô hình giọng đọc</label>
 <select id="aiModel" style="margin:7px 0 12px"><option value="eleven_flash_v2_5">Flash v2.5 · hỗ trợ tiếng Việt</option></select>
-<div class="row"><label for="aiStability">Độ ổn định</label><output id="aiStabilityVal">0.45</output></div><input id="aiStability" type="range" min="0" max="1" step="0.05" value="0.45">
-<div class="row"><label for="aiStyle">Biểu cảm</label><output id="aiStyleVal">0.35</output></div><input id="aiStyle" type="range" min="0" max="1" step="0.05" value="0.35">
-<div class="row"><label for="aiSpeed">Tốc độ giọng AI</label><output id="aiSpeedVal">1.00×</output></div><input id="aiSpeed" type="range" min="0.7" max="1.2" step="0.05" value="1">
+<div class="row"><label for="aiStability">Độ ổn định</label><output id="aiStabilityVal">0.55</output></div><input id="aiStability" type="range" min="0" max="1" step="0.05" value="0.55">
+<div class="row"><label for="aiStyle">Biểu cảm</label><output id="aiStyleVal">0.05</output></div><input id="aiStyle" type="range" min="0" max="1" step="0.05" value="0.05">
+<div class="row"><label for="aiSpeed">Tốc độ giọng AI</label><output id="aiSpeedVal">0.93×</output></div><input id="aiSpeed" type="range" min="0.7" max="1.2" step="0.05" value="0.93">
 <div class="buttons" style="margin-top:14px"><button class="primary" id="aiGenerate">✦ TẠO GIỌNG AI MP3</button></div>
 <p class="hint">Cần triển khai Worker và thêm hai Secret trên Cloudflare: ELEVENLABS_API_KEY và VOICE_STUDIO_ACCESS_TOKEN. Chỉ nhập mã truy cập cá nhân vào đây; tuyệt đối không nhập API key ElevenLabs.</p>
 <p class="hint"><a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener" style="color:var(--accent)">Tìm giọng đọc / Voice ID</a> · <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener" style="color:var(--accent)">Quản lý API key</a></p>
@@ -70,7 +72,15 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 <script>
 const $ai=id=>document.getElementById(id),aiStatus=$ai('aiStatus'),aiAudio=$ai('aiAudio'),aiDownload=$ai('aiDownload');let aiUrl=null;
 function aiSay(msg,kind=''){aiStatus.textContent=msg;aiStatus.className='status'+(kind?' '+kind:'')}
-['workerUrl','aiVoice'].forEach(id=>{const el=$ai(id);try{const saved=localStorage.getItem('vs_'+id);el.value=saved||(id==='workerUrl'?'https://voice-studio-free.tungag2001.workers.dev':'');el.addEventListener('change',()=>localStorage.setItem('vs_'+id,el.value.trim()))}catch(e){if(id==='workerUrl')el.value='https://voice-studio-free.tungag2001.workers.dev'}});
+['workerUrl','aiVoice'].forEach(id=>{const el=$ai(id);const fallback=id==='workerUrl'?'https://voice-studio-free.tungag2001.workers.dev':'3VnrjnYrskPMDsapTr8X';try{const saved=localStorage.getItem('vs_'+id);el.value=saved||fallback;el.addEventListener('change',()=>localStorage.setItem('vs_'+id,el.value.trim()))}catch(e){el.value=fallback}});
+$ai('aiWarmPreset').addEventListener('click',()=>{
+ $ai('aiVoice').value='3VnrjnYrskPMDsapTr8X';
+ $ai('aiStability').value='0.55';$ai('aiStabilityVal').textContent='0.55';
+ $ai('aiStyle').value='0.05';$ai('aiStyleVal').textContent='0.05';
+ $ai('aiSpeed').value='0.93';$ai('aiSpeedVal').textContent='0.93×';
+ try{localStorage.setItem('vs_aiVoice','3VnrjnYrskPMDsapTr8X')}catch(error){}
+ aiSay('Đã chọn Tung Dang · nam miền Bắc, trầm ấm. Đã đặt cấu hình đọc chậm vừa, rõ lời.','good');
+});
 $ai('aiStability').addEventListener('input',e=>$ai('aiStabilityVal').textContent=(+e.target.value).toFixed(2));
 $ai('aiStyle').addEventListener('input',e=>$ai('aiStyleVal').textContent=(+e.target.value).toFixed(2));
 
