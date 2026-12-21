@@ -238,11 +238,14 @@ $ai('aiPreview').addEventListener('click',async()=>{
 });
 $ai('aiWarmPreset').addEventListener('click',()=>{
  $ai('aiVoice').value='3VnrjnYrskPMDsapTr8X';
+ $ai('aiModel').value='eleven_flash_v2_5';
+ $ai('aiNarrationStyle').value='natural';
  $ai('aiStability').value='0.55';$ai('aiStabilityVal').textContent='0.55';
  $ai('aiStyle').value='0.05';$ai('aiStyleVal').textContent='0.05';
- $ai('aiSpeed').value='0.93';$ai('aiSpeedVal').textContent='0.93×';
+ $ai('aiSpeed').value='0.93';
  try{localStorage.setItem('vs_aiVoice','3VnrjnYrskPMDsapTr8X')}catch(error){}
- aiSay('Đã chọn Tung Dang · nam miền Bắc, trầm ấm. Đã đặt cấu hình đọc chậm vừa, rõ lời.','good');
+ updateAiModelUi();
+ aiSay('Đã chọn Tung Dang · nam miền Bắc, trầm ấm, cấu hình tự nhiên.','good');
 });
 function updateAiModelUi(){
  const v=$ai('aiModel').value, v3=v==='eleven_v3';
