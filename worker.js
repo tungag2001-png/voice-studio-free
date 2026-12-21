@@ -54,7 +54,7 @@ export default {
       return json({ error: "Origin không được phép." }, 403, headers);
     }
 
-    if (url.pathname !== "/tts" && url.pathname !== "/voices") {
+    if (url.pathname !== "/tts" && url.pathname !== "/voices" && url.pathname !== "/usage") {
       return json({ error: "Không tìm thấy endpoint." }, 404, headers);
     }
 
@@ -105,6 +105,34 @@ export default {
         return json({ error: "Lỗi kết nối ElevenLabs khi tải danh sách giọng: " + String(error?.message || error) }, 502, headers);
       }
     }
+    if (url.pathname === "/usage") {
+      if (request.method !== "GET") return json({ error: "Phương thức không được hỗ trợ." }, 405, headers);
+      try {
+        const response = await fetch("https://api.elevenlabs.io/v1/user/subscription", {
+          headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Accept": "application/json" }
+        });
+        if (!response.ok) {
+          const detail = (await response.text()).slice(0, 800);
+          return json({ error: "Không đọc được hạn mức ElevenLabs (HTTP " + response.status + "): " + detail }, 502, headers);
+        }
+        const data = await response.json();
+        const used = Number.isFinite(Number(data.character_count)) ? Number(data.character_count) : null;
+        const limit = Number.isFinite(Number(data.character_limit)) ? Number(data.character_limit) : null;
+        return json({
+          tier: data.tier || "unknown",
+          status: data.status || "unknown",
+          character_count: used,
+          character_limit: limit,
+          remaining_characters: used !== null && limit !== null ? Math.max(0, limit - used) : null,
+          next_reset_unix: data.next_character_count_reset_unix || null,
+          max_credit_limit_extension: data.max_credit_limit_extension ?? null,
+          can_extend_character_limit: Boolean(data.can_extend_character_limit)
+        }, 200, headers);
+      } catch (error) {
+        return json({ error: "Lỗi kết nối khi kiểm tra hạn mức ElevenLabs: " + String(error?.message || error) }, 502, headers);
+      }
+    }
+
 
     if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, headers);
     if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
@@ -130,24 +158,32 @@ export default {
       return json({ error: "Voice ID không hợp lệ." }, 400, headers);
     }
 
-    const modelId = body.model_id === "eleven_v3" ? "eleven_v3" : "eleven_flash_v2_5";
+    const requestedModel = body.model_id;
+    const modelId = ["eleven_v4", "eleven_v3", "eleven_flash_v2_5"].includes(requestedModel)
+      ? requestedModel
+      : "eleven_v4";
     const narrationStyle = body.narration_style === "serious_documentary" ? "serious_documentary" : "natural";
     if (modelId === "eleven_v3" && text.length > 2850) {
-      return json({ error: "Eleven v3 phù hợp đoạn ngắn và giới hạn khoảng 3.000 ký tự mỗi lần. Hãy chia nhỏ văn bản hoặc chọn Flash v2.5." }, 400, headers);
+      return json({ error: "Eleven v3 phù hợp đoạn ngắn và giới hạn 2.850 ký tự trong Voice Studio. Hãy chia nhỏ văn bản hoặc chọn Eleven v4 / Flash v2.5." }, 400, headers);
     }
 
     const settings = body.voice_settings || {};
-    // Use a generic delivery direction, not a voice clone or an imitation of a specific speaker.
-    const ttsText = modelId === "eleven_v3" && narrationStyle === "serious_documentary"
-      ? "[Low, steady, serious documentary narration. Deliberate pacing, precise emphasis, restrained urgency.] " + text
-      : text;
+    // Generic voice direction only; never imitate a specific real speaker.
+    const ttsText = narrationStyle === "serious_documentary" && modelId === "eleven_v4"
+      ? "[low, grounded, steady serious documentary narration] [slowly] " + text
+      : narrationStyle === "serious_documentary" && modelId === "eleven_v3"
+        ? "[Low, steady, serious documentary narration. Deliberate pacing, precise emphasis, restrained urgency.] " + text
+        : text;
     const voiceSettings = {
-      stability: clamp01(settings.stability, 0.55),
-      similarity_boost: 0.85,
-      style: clamp01(settings.style, 0.05),
-      use_speaker_boost: true
+      stability: clamp01(settings.stability, 0.62),
+      similarity_boost: 0.85
     };
-    // Eleven v3 does not support the speed setting. Flash v2.5 does.
+    // Style and speaker boost are used on v2/v3; v4 only accepts stability and similarity_boost.
+    if (modelId !== "eleven_v4") {
+      voiceSettings.style = clamp01(settings.style, 0.05);
+      voiceSettings.use_speaker_boost = true;
+    }
+    // Flash v2.5 supports a speed multiplier. v3/v4 do not.
     if (modelId === "eleven_flash_v2_5") {
       voiceSettings.speed = Math.min(1.2, Math.max(0.7, Number.isFinite(Number(settings.speed)) ? Number(settings.speed) : 0.93));
     }
