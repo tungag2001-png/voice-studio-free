@@ -1,4 +1,4 @@
-const CACHE='voice-studio-free-v5';
+const CACHE='voice-studio-free-v6';
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([
     './','./index.html','./manifest.webmanifest','./icon.svg'
