@@ -15,11 +15,12 @@
  header{margin-bottom:8px}
  header .brand{flex:1}
  header #installApp{max-width:220px;background:#41345b}
- #inputCard{grid-column:1;grid-row:2}
- #localVoiceCard{grid-column:1;grid-row:3}
- #settingsCard{grid-column:1;grid-row:4}
- #controlsCard{grid-column:1;grid-row:5}
- #aiCard{grid-column:2;grid-row:2 / span 4}
+ #previewWarn{grid-column:1/-1;grid-row:2}
+ #inputCard{grid-column:1;grid-row:3}
+ #localVoiceCard{grid-column:1;grid-row:4}
+ #settingsCard{grid-column:1;grid-row:5}
+ #controlsCard{grid-column:1;grid-row:6}
+ #aiCard{grid-column:2;grid-row:3 / span 4}
  textarea{min-height:300px}
 }
 @media(max-width:979px){
@@ -255,7 +256,7 @@ $ai('aiHealth').addEventListener('click',async()=>{
   const missing=[];
   if(!data.apiKeyConfigured)missing.push('ELEVENLABS_API_KEY');
   if(!data.accessTokenConfigured)missing.push('VOICE_STUDIO_ACCESS_TOKEN');
-  aiSay(missing.length?'Worker đã chạy nhưng còn thiếu Secret: '+missing.join(', ')+'.':'Kết nối thành công. Worker đã nhận đủ hai Secret.','good');
+  aiSay(missing.length?'Worker đã chạy nhưng còn thiếu Secret: '+missing.join(', ')+'.':'Kết nối thành công. Worker đã nhận đủ hai Secret.',missing.length?'bad':'good');
  }catch(error){aiSay('Chưa kết nối được Worker: '+(error.message||error)+'. Kiểm tra URL và Deploy.','bad')}
  finally{btn.disabled=false;btn.textContent='Kiểm tra máy chủ'}
 });
@@ -316,4 +317,5 @@ $ai('aiGenerate').addEventListener('click',async()=>{
  }catch(e){aiSay(String(e.message||e).includes('Failed to fetch')?'Không kết nối được Worker. Kiểm tra URL, cấu hình CORS và mở lại bằng Safari.':String(e.message||e),'bad')}
  finally{btn.disabled=false;btn.textContent='✦ TẠO GIỌNG AI MP3'}
 });
+window.addEventListener('load',()=>setTimeout(()=>{try{$ai('aiHealth').click()}catch(e){}},900));
 </script></body></html>
