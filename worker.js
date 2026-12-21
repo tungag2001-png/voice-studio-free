@@ -1,4 +1,5 @@
 const ALLOWED_ORIGIN = "https://tungag2001-png.github.io";
+const DEFAULT_VOICE_ID = "3VnrjnYrskPMDsapTr8X"; // Tung Dang — Vietnamese male, deep and warm.
 
 function cors(origin) {
   return {
@@ -117,7 +118,8 @@ export default {
     }
 
     const text = typeof body.text === "string" ? body.text.trim() : "";
-    const voiceId = typeof body.voice_id === "string" ? body.voice_id.trim() : "";
+    const requestedVoiceId = typeof body.voice_id === "string" ? body.voice_id.trim() : "";
+    const voiceId = requestedVoiceId || DEFAULT_VOICE_ID;
     if (!text || text.length > 30000) {
       return json({ error: "Văn bản trống hoặc vượt quá giới hạn 30.000 ký tự." }, 400, headers);
     }
