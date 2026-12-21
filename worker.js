@@ -131,10 +131,10 @@ export default {
       model_id: "eleven_flash_v2_5",
       language_code: "vi",
       voice_settings: {
-        stability: clamp01(settings.stability, 0.45),
-        similarity_boost: 0.8,
-        style: clamp01(settings.style, 0.35),
-        speed: Math.min(1.2, Math.max(0.7, Number.isFinite(Number(settings.speed)) ? Number(settings.speed) : 1)),
+        stability: clamp01(settings.stability, 0.55),
+        similarity_boost: 0.85,
+        style: clamp01(settings.style, 0.05),
+        speed: Math.min(1.2, Math.max(0.7, Number.isFinite(Number(settings.speed)) ? Number(settings.speed) : 0.93)),
         use_speaker_boost: true
       }
     };
