@@ -30,12 +30,12 @@ Mở https://tungag2001-png.github.io/voice-studio-free/:
 1. Nhập URL Worker có dạng `https://voice-studio-free.<subdomain>.workers.dev`.
 2. Nhập mã `VOICE_STUDIO_ACCESS_TOKEN` vào ô mã truy cập.
 3. Nhấn **Kiểm tra máy chủ**. Khi cả hai Secret đã được cấu hình, trạng thái sẽ báo kết nối thành công.
-4. Nhấn **Tải giọng tiếng Việt** để lấy danh sách giọng API tài khoản đang được phép dùng. Chọn một giọng; hoặc nhập Voice ID thủ công.
+4. Ứng dụng mặc định chọn **Tung Dang** (giọng nam miền Bắc, trầm ấm) với Voice ID `3VnrjnYrskPMDsapTr8X`. Nhấn **Tải giọng tiếng Việt** để xem giọng tài khoản bạn được phép dùng và đổi giọng nếu muốn.
 5. Nhập văn bản và nhấn **TẠO GIỌNG AI MP3**.
 
 ## Ghi chú về giọng và hạn mức
 
-- Worker dùng model `eleven_flash_v2_5`, có hỗ trợ tiếng Việt.
+- Worker dùng model `eleven_flash_v2_5`, có hỗ trợ tiếng Việt. Cấu hình khởi đầu cho giọng kể chuyện: stability 0.55, similarity 0.85, style 0.05 và speed 0.93×; đây là mức khởi điểm để thử nghe, không đảm bảo mọi giọng sẽ hợp như nhau.
 - Endpoint giọng dùng `/v2/voices`; quyền truy cập Voice Library có thể khác nhau tùy gói tài khoản. Nếu danh sách API không có giọng bạn muốn, bạn có thể nhập Voice ID của một giọng mà tài khoản được phép dùng.
 - Gói miễn phí của ElevenLabs hiện hiển thị 10.000 credits/tháng nhưng không có giấy phép thương mại. Nội dung đăng chia sẻ từ gói miễn phí phải ghi công ElevenLabs theo điều khoản của họ. Kiểm tra trang giá và điều khoản trước khi sử dụng cho mục đích kiếm tiền, quảng cáo hoặc khách hàng.
 - Văn bản được gửi qua Worker tới ElevenLabs để tổng hợp. Chế độ giọng đọc thiết bị không gửi văn bản lên máy chủ.
