@@ -47,3 +47,16 @@ Mở https://tungag2001-png.github.io/voice-studio-free/:
 - HTTP 401: mã truy cập nhập trong trang không trùng `VOICE_STUDIO_ACCESS_TOKEN`.
 - HTTP 429: chạm giới hạn tốc độ hoặc hạn mức ElevenLabs.
 - Build fail: kiểm tra tên Worker trong trang Cloudflare có đúng `voice-studio-free`; Deploy command phải là `npx wrangler deploy`; Root directory là `/`.
+
+
+## Cài giọng tiếng Việt miễn phí trên laptop Windows 10
+
+Windows 10 có giọng TTS tiếng Việt nam tên **An**. Trang Microsoft liệt kê Vietnamese — male voice An. Để cài:
+
+1. Nhấn **Windows + Ctrl + N** để mở Narrator Settings.
+2. Trong mục giọng của Narrator, chọn **Add legacy voices** để mở Speech settings.
+3. Trong **Manage voices**, chọn **Add voices**.
+4. Tìm **Vietnamese / Tiếng Việt**, chọn **Add** và đợi Windows tải xong.
+5. Đóng hẳn Chrome/Edge, mở lại Voice Studio và bấm **Tải lại danh sách giọng**. Ứng dụng chỉ hiện giọng có mã ngôn ngữ `vi`, không tự chuyển sang tiếng Anh khi thiếu giọng Việt.
+
+Tham khảo: https://support.microsoft.com/vi-vn/accessibility/windows/narrator/appendix-a-supported-languages-and-voices
