@@ -21,10 +21,17 @@
 <input id="accessToken" type="password" placeholder="Nhập mã bí mật đã cấu hình trên Cloudflare" autocomplete="off" style="width:100%;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px;margin:7px 0 12px">
 <label for="aiVoice">Voice ID ElevenLabs</label>
 <input id="aiVoice" type="text" placeholder="Dán Voice ID của giọng bạn chọn" autocomplete="off" style="width:100%;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:13px;margin:7px 0 12px">
+<div class="buttons" style="margin:0 0 12px">
+  <button id="aiHealth" type="button">Kiểm tra máy chủ</button>
+  <button id="aiLoadVoices" type="button">Tải giọng tiếng Việt</button>
+</div>
+<select id="aiVoiceSelect" aria-label="Chọn giọng AI tiếng Việt" style="margin:0 0 12px"><option value="">Hoặc tải danh sách giọng có sẵn</option></select>
+<audio id="aiVoicePreview" class="hidden" controls playsinline style="width:100%;margin:0 0 12px"></audio>
 <label for="aiModel">Mô hình giọng đọc</label>
 <select id="aiModel" style="margin:7px 0 12px"><option value="eleven_flash_v2_5">Flash v2.5 · hỗ trợ tiếng Việt</option></select>
 <div class="row"><label for="aiStability">Độ ổn định</label><output id="aiStabilityVal">0.45</output></div><input id="aiStability" type="range" min="0" max="1" step="0.05" value="0.45">
 <div class="row"><label for="aiStyle">Biểu cảm</label><output id="aiStyleVal">0.35</output></div><input id="aiStyle" type="range" min="0" max="1" step="0.05" value="0.35">
+<div class="row"><label for="aiSpeed">Tốc độ giọng AI</label><output id="aiSpeedVal">1.00×</output></div><input id="aiSpeed" type="range" min="0.7" max="1.2" step="0.05" value="1">
 <div class="buttons" style="margin-top:14px"><button class="primary" id="aiGenerate">✦ TẠO GIỌNG AI MP3</button></div>
 <p class="hint">Cần triển khai Worker và thêm hai Secret trên Cloudflare: ELEVENLABS_API_KEY và VOICE_STUDIO_ACCESS_TOKEN. Chỉ nhập mã truy cập cá nhân vào đây; tuyệt đối không nhập API key ElevenLabs.</p>
 <p class="hint"><a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener" style="color:var(--accent)">Tìm giọng đọc / Voice ID</a> · <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener" style="color:var(--accent)">Quản lý API key</a></p>
@@ -66,6 +73,63 @@ function aiSay(msg,kind=''){aiStatus.textContent=msg;aiStatus.className='status'
 ['workerUrl','aiVoice'].forEach(id=>{const el=$ai(id);try{el.value=localStorage.getItem('vs_'+id)||'';el.addEventListener('change',()=>localStorage.setItem('vs_'+id,el.value.trim()))}catch(e){}});
 $ai('aiStability').addEventListener('input',e=>$ai('aiStabilityVal').textContent=(+e.target.value).toFixed(2));
 $ai('aiStyle').addEventListener('input',e=>$ai('aiStyleVal').textContent=(+e.target.value).toFixed(2));
+
+$ai('aiSpeed').addEventListener('input',e=>$ai('aiSpeedVal').textContent=(+e.target.value).toFixed(2)+'×');
+$ai('aiHealth').addEventListener('click',async()=>{
+ const endpoint=$ai('workerUrl').value.trim().replace(/\\/$/,'');
+ if(!/^https:\\/\\//i.test(endpoint)){aiSay('Hãy nhập URL HTTPS của Cloudflare Worker.','bad');return}
+ const btn=$ai('aiHealth');btn.disabled=true;btn.textContent='ĐANG KIỂM TRA…';
+ try{
+  const response=await fetch(endpoint+'/health');
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw new Error(data.error||('HTTP '+response.status));
+  const missing=[];
+  if(!data.apiKeyConfigured)missing.push('ELEVENLABS_API_KEY');
+  if(!data.accessTokenConfigured)missing.push('VOICE_STUDIO_ACCESS_TOKEN');
+  aiSay(missing.length?'Worker đã chạy nhưng còn thiếu Secret: '+missing.join(', ')+'.':'Kết nối thành công. Worker đã nhận đủ hai Secret.','good');
+ }catch(error){aiSay('Chưa kết nối được Worker: '+(error.message||error)+'. Kiểm tra URL và Deploy.','bad')}
+ finally{btn.disabled=false;btn.textContent='Kiểm tra máy chủ'}
+});
+$ai('aiLoadVoices').addEventListener('click',async()=>{
+ const endpoint=$ai('workerUrl').value.trim().replace(/\\/$/,''),token=$ai('accessToken').value.trim(),btn=$ai('aiLoadVoices');
+ if(!/^https:\\/\\//i.test(endpoint)){aiSay('Hãy nhập URL HTTPS của Worker trước.','bad');return}
+ if(!token){aiSay('Nhập mã truy cập cá nhân đã tạo trong Cloudflare.','bad');return}
+ btn.disabled=true;btn.textContent='ĐANG TẢI…';
+ try{
+  const response=await fetch(endpoint+'/voices?language=vi',{headers:{'Authorization':'Bearer '+token}});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+  const select=$ai('aiVoiceSelect'),current=$ai('aiVoice').value;
+  select.innerHTML='';
+  if(!Array.isArray(data.voices)||!data.voices.length){
+   select.add(new Option('Không có giọng tiếng Việt trong tài khoản',''));
+   aiSay('Tài khoản chưa trả về giọng tiếng Việt qua API. Bạn vẫn có thể nhập Voice ID thủ công; giọng trong Voice Library có thể bị giới hạn theo gói.','bad');
+   return;
+  }
+  select.add(new Option('Chọn một giọng tiếng Việt…',''));
+  data.voices.forEach(voice=>{
+   const labels=voice.labels||{};
+   const detail=[labels.gender,labels.accent,voice.category].filter(Boolean).join(' · ');
+   const option=new Option(voice.name+(detail?' — '+detail:''),voice.voice_id);
+   option.dataset.preview=voice.preview_url||'';
+   select.add(option);
+  });
+  const matched=Array.from(select.options).find(option=>option.value===current);
+  if(matched)select.value=current;
+  aiSay('Đã tải '+data.voices.length+' giọng có sẵn. Chọn giọng để sử dụng hoặc nghe thử nếu có mẫu.','good');
+ }catch(error){aiSay('Không tải được danh sách giọng: '+(error.message||error),'bad')}
+ finally{btn.disabled=false;btn.textContent='Tải giọng tiếng Việt'}
+});
+$ai('aiVoiceSelect').addEventListener('change',()=>{
+ const option=$ai('aiVoiceSelect').selectedOptions[0];
+ if(!option||!option.value)return;
+ $ai('aiVoice').value=option.value;
+ const preview=option.dataset.preview||'';
+ const player=$ai('aiVoicePreview');
+ if(preview){player.src=preview;player.classList.remove('hidden')}else{player.removeAttribute('src');player.classList.add('hidden')}
+ try{localStorage.setItem('vs_aiVoice',option.value)}catch(error){}
+});
+
 $ai('aiGenerate').addEventListener('click',async()=>{
  const endpoint=$ai('workerUrl').value.trim().replace(/\/$/,''),voiceId=$ai('aiVoice').value.trim(),accessToken=$ai('accessToken').value.trim(),text=document.getElementById('text').value.trim(),btn=$ai('aiGenerate');
  if(!/^https:\/\//i.test(endpoint)){aiSay('Hãy nhập URL HTTPS của Cloudflare Worker.','bad');return}
@@ -74,7 +138,7 @@ $ai('aiGenerate').addEventListener('click',async()=>{
  if(text.length>30000){aiSay('Văn bản quá dài. Hãy chia thành đoạn dưới 30.000 ký tự.','bad');return}
  btn.disabled=true;btn.textContent='ĐANG TẠO GIỌNG AI…';aiSay('Đang gửi văn bản tới máy chủ AI. Vui lòng chờ…');
  try{
-  const res=await fetch(endpoint+'/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({text,voice_id:voiceId,voice_settings:{stability:+$ai('aiStability').value,style:+$ai('aiStyle').value}})});
+  const res=await fetch(endpoint+'/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({text,voice_id:voiceId,voice_settings:{stability:+$ai('aiStability').value,style:+$ai('aiStyle').value,speed:+$ai('aiSpeed').value}})});
   if(!res.ok){let msg='';try{const j=await res.json();msg=j.error||j.message||JSON.stringify(j)}catch(e){msg=(await res.text()).slice(0,500)}throw new Error('Máy chủ trả lỗi '+res.status+': '+msg)}
   const blob=await res.blob();if(!blob.size)throw new Error('Máy chủ trả về tệp âm thanh rỗng.');
   if(aiUrl)URL.revokeObjectURL(aiUrl);aiUrl=URL.createObjectURL(new Blob([blob],{type:'audio/mpeg'}));aiAudio.src=aiUrl;aiAudio.classList.remove('hidden');aiDownload.classList.remove('hidden');
