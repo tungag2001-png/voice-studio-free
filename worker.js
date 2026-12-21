@@ -1,48 +1,177 @@
 const ALLOWED_ORIGIN = "https://tungag2001-png.github.io";
+
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
   };
 }
+
+function json(data, status, headers) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...headers,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function clamp01(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(1, Math.max(0, number)) : fallback;
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const headers = cors(origin);
-    headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const url = new URL(request.url);
-    if (origin !== ALLOWED_ORIGIN) return new Response(JSON.stringify({error:"Origin không được phép"}), {status:403,headers:{...headers,"Content-Type":"application/json"}});
-    if (url.pathname !== "/tts" || request.method !== "POST") return new Response("Not found", {status:404,headers});
-    const auth = request.headers.get("Authorization") || "";
-    if (!env.VOICE_STUDIO_ACCESS_TOKEN || auth !== "Bearer " + env.VOICE_STUDIO_ACCESS_TOKEN) return new Response(JSON.stringify({error:"Mã truy cập không đúng"}), {status:401,headers:{...headers,"Content-Type":"application/json"}});
-    if (!env.ELEVENLABS_API_KEY) return new Response(JSON.stringify({error:"Worker chưa được cấu hình ELEVENLABS_API_KEY"}), {status:503,headers:{...headers,"Content-Type":"application/json"}});
+
+    if (request.method === "OPTIONS") {
+      if (origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403, headers });
+      return new Response(null, { status: 204, headers });
+    }
+
+    if (origin !== ALLOWED_ORIGIN) {
+      return json({ error: "Origin không được phép." }, 403, headers);
+    }
+
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({
+        ok: true,
+        service: "Voice Studio AI Gateway",
+        apiKeyConfigured: Boolean(env.ELEVENLABS_API_KEY),
+        accessTokenConfigured: Boolean(env.VOICE_STUDIO_ACCESS_TOKEN)
+      }, 200, headers);
+    }
+
+    if (url.pathname !== "/tts" && url.pathname !== "/voices") {
+      return json({ error: "Không tìm thấy endpoint." }, 404, headers);
+    }
+
+    const expectedToken = env.VOICE_STUDIO_ACCESS_TOKEN;
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!expectedToken || authHeader !== "Bearer " + expectedToken) {
+      return json({ error: "Mã truy cập không đúng hoặc Worker chưa có Secret VOICE_STUDIO_ACCESS_TOKEN." }, 401, headers);
+    }
+
+    if (!env.ELEVENLABS_API_KEY) {
+      return json({ error: "Worker chưa có Secret ELEVENLABS_API_KEY." }, 503, headers);
+    }
+
+    if (url.pathname === "/voices") {
+      if (request.method !== "GET") return json({ error: "Phương thức không được hỗ trợ." }, 405, headers);
+      const voiceUrl = new URL("https://api.elevenlabs.io/v2/voices");
+      voiceUrl.searchParams.set("page_size", "100");
+      voiceUrl.searchParams.set("language", "vi");
+      voiceUrl.searchParams.set("sort", "name");
+      voiceUrl.searchParams.set("sort_direction", "asc");
+      voiceUrl.searchParams.set("include_total_count", "false");
+
+      try {
+        const response = await fetch(voiceUrl, {
+          headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Accept": "application/json" }
+        });
+        if (!response.ok) {
+          const detail = (await response.text()).slice(0, 800);
+          const message = response.status === 429
+            ? "ElevenLabs đang giới hạn yêu cầu hoặc đã hết hạn mức. Hãy kiểm tra tài khoản."
+            : "Không tải được danh sách giọng từ ElevenLabs (HTTP " + response.status + "): " + detail;
+          return json({ error: message }, response.status === 429 ? 429 : 502, headers);
+        }
+        const data = await response.json();
+        const voices = Array.isArray(data.voices) ? data.voices : [];
+        return json({
+          voices: voices.map(voice => ({
+            voice_id: voice.voice_id,
+            name: voice.name || "Giọng không tên",
+            category: voice.category || "",
+            labels: voice.labels || {},
+            description: voice.description || "",
+            preview_url: voice.preview_url || ""
+          })).filter(voice => typeof voice.voice_id === "string" && voice.voice_id.length > 0),
+          has_more: Boolean(data.has_more)
+        }, 200, headers);
+      } catch (error) {
+        return json({ error: "Lỗi kết nối ElevenLabs khi tải danh sách giọng: " + String(error?.message || error) }, 502, headers);
+      }
+    }
+
+    if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, headers);
+    if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
+      return json({ error: "Content-Type phải là application/json." }, 415, headers);
+    }
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > 150000) return json({ error: "Yêu cầu quá lớn." }, 413, headers);
+
     let body;
-    try { body = await request.json(); } catch { return new Response(JSON.stringify({error:"JSON không hợp lệ"}), {status:400,headers:{...headers,"Content-Type":"application/json"}}); }
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Nội dung JSON không hợp lệ." }, 400, headers);
+    }
+
     const text = typeof body.text === "string" ? body.text.trim() : "";
     const voiceId = typeof body.voice_id === "string" ? body.voice_id.trim() : "";
-    if (!text || text.length > 30000 || !/^[a-zA-Z0-9_-]{5,80}$/.test(voiceId)) return new Response(JSON.stringify({error:"Văn bản trống/quá dài hoặc Voice ID không hợp lệ"}), {status:400,headers:{...headers,"Content-Type":"application/json"}});
+    if (!text || text.length > 30000) {
+      return json({ error: "Văn bản trống hoặc vượt quá giới hạn 30.000 ký tự." }, 400, headers);
+    }
+    if (!/^[a-zA-Z0-9_-]{5,80}$/.test(voiceId)) {
+      return json({ error: "Voice ID không hợp lệ." }, 400, headers);
+    }
+
     const settings = body.voice_settings || {};
     const payload = {
-      text, model_id: "eleven_flash_v2_5", language_code: "vi",
+      text,
+      model_id: "eleven_flash_v2_5",
+      language_code: "vi",
       voice_settings: {
-        stability: Math.min(1,Math.max(0,Number(settings.stability ?? 0.45))),
+        stability: clamp01(settings.stability, 0.45),
         similarity_boost: 0.8,
-        style: Math.min(1,Math.max(0,Number(settings.style ?? 0.35))),
+        style: clamp01(settings.style, 0.35),
+        speed: Math.min(1.2, Math.max(0.7, Number.isFinite(Number(settings.speed)) ? Number(settings.speed) : 1)),
         use_speaker_boost: true
       }
     };
-    const api = await fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(voiceId)+"?output_format=mp3_44100_128", {
-      method:"POST",
-      headers:{"xi-api-key":env.ELEVENLABS_API_KEY,"Content-Type":"application/json","Accept":"audio/mpeg"},
-      body:JSON.stringify(payload)
-    });
-    if (!api.ok) {
-      const detail = (await api.text()).slice(0,1200);
-      return new Response(JSON.stringify({error:"ElevenLabs "+api.status+": "+detail}), {status:api.status,headers:{...headers,"Content-Type":"application/json"}});
+
+    try {
+      const api = await fetch(
+        "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
+        {
+          method: "POST",
+          headers: {
+            "xi-api-key": env.ELEVENLABS_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg"
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+
+      if (!api.ok) {
+        const detail = (await api.text()).slice(0, 1000);
+        let message = "ElevenLabs trả lỗi HTTP " + api.status + ": " + detail;
+        if (api.status === 429) message = "Bạn đã chạm giới hạn tốc độ hoặc hạn mức ElevenLabs. Hãy kiểm tra số credits còn lại.";
+        if (api.status === 401 || api.status === 403) message = "API key ElevenLabs không hợp lệ hoặc tài khoản không có quyền dùng giọng này.";
+        return json({ error: message }, api.status === 429 ? 429 : 502, headers);
+      }
+
+      return new Response(api.body, {
+        status: 200,
+        headers: {
+          ...headers,
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "no-store",
+          "Content-Disposition": 'attachment; filename="voice-studio-ai.mp3"'
+        }
+      });
+    } catch (error) {
+      return json({ error: "Không kết nối được ElevenLabs: " + String(error?.message || error) }, 502, headers);
     }
-    return new Response(api.body,{status:200,headers:{...headers,"Content-Type":"audio/mpeg","Cache-Control":"no-store","Content-Disposition":"attachment; filename=voice-studio-ai.mp3"}});
   }
 };
