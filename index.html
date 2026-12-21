@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </head>
 <body><main>
 <header><div class="logo">♫</div><div class="brand"><h1>VOICE STUDIO FREE</h1><p>Trợ lý chuyển văn bản tiếng Việt thành giọng nói · Windows 10 / iPhone</p></div><button id="installApp" class="hidden" type="button">Cài ứng dụng lên máy</button></header>
-<div id="previewWarn" class="notice hidden">Bạn đang mở bản xem trước trong một ứng dụng. Hãy mở website đã xuất bản bằng Safari để dùng chức năng đọc.</div>
+<div id="previewWarn" class="notice hidden">Bạn đang mở bản xem trước trong một ứng dụng. Hãy mở website đã xuất bản bằng Microsoft Edge trên Windows hoặc Safari trên iPhone.</div>
 <section class="card" id="inputCard"><h2>01 · Văn bản cần đọc</h2>
 <textarea id="text" maxlength="30000">Có những lúc trong cuộc đời, chúng ta cần chậm lại một chút. Không phải để bỏ cuộc, mà để nhìn lại con đường mình đã đi qua. Bởi đôi khi, điều quý giá nhất không phải là đi nhanh đến đâu, mà là hiểu được mình thực sự muốn gì.</textarea>
 <div class="row"><span class="hint">Nội dung được giữ trên thiết bị khi đọc miễn phí</span><output id="count">0 ký tự</output></div>
@@ -61,6 +61,7 @@ Windows có giọng TTS tiếng Việt nam tên <strong>An</strong>. Trên Windo
 <li>Trong <strong>Manage voices</strong>, chọn <strong>Add voices</strong>, tìm <strong>Vietnamese / Tiếng Việt</strong> rồi chọn Add.</li>
 <li>Chờ tải xong, đóng và mở lại Chrome/Edge, rồi bấm <strong>Tải lại danh sách giọng</strong> ở trên.</li>
 </ol>
+<p><a href="microsoft-edge:https://tungag2001-png.github.io/voice-studio-free/" style="color:#d9c6ff"><strong>Mở Voice Studio bằng Microsoft Edge</strong></a> (nếu Windows hỏi, chọn Microsoft Edge).</p>
 <a href="ms-settings:speech" style="color:#d9c6ff">Mở cài đặt Speech của Windows</a> ·
 <a href="https://support.microsoft.com/vi-vn/accessibility/windows/narrator/appendix-a-supported-languages-and-voices" target="_blank" rel="noopener" style="color:#d9c6ff">Hướng dẫn Microsoft</a>
 </div>
@@ -94,7 +95,7 @@ Windows có giọng TTS tiếng Việt nam tên <strong>An</strong>. Trên Windo
 <div class="buttons" style="margin-top:14px"><button class="primary" id="aiGenerate">✦ TẠO GIỌNG AI MP3</button></div>
 <p class="hint">Cần triển khai Worker và thêm hai Secret trên Cloudflare: ELEVENLABS_API_KEY và VOICE_STUDIO_ACCESS_TOKEN. Chỉ nhập mã truy cập cá nhân vào đây; tuyệt đối không nhập API key ElevenLabs.</p>
 <p class="hint"><a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener" style="color:var(--accent)">Tìm giọng đọc / Voice ID</a> · <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener" style="color:var(--accent)">Quản lý API key</a></p>
-<p id="aiStatus" class="status" role="status" aria-live="polite">Chế độ AI chưa được kết nối. Chế độ đọc iPhone miễn phí vẫn dùng bình thường.</p>
+<p id="aiStatus" class="status" role="status" aria-live="polite">Chế độ AI chưa được kết nối. Chế độ đọc miễn phí trên thiết bị vẫn dùng bình thường.</p>
 <audio id="aiAudio" class="hidden" controls playsinline style="width:100%;margin-top:10px"></audio>
 <button id="aiDownload" class="hidden" style="width:100%;margin-top:9px">⬇ TẢI MP3</button>
 <p class="notice">Lưu ý: gói ElevenLabs miễn phí chỉ dành cho mục đích phi thương mại và yêu cầu ghi công theo điều khoản của họ. Nếu dùng video kiếm tiền/quảng cáo, hãy kiểm tra giấy phép thương mại trước.</p>
@@ -313,8 +314,8 @@ $ai('aiGenerate').addEventListener('click',async()=>{
   const blob=await res.blob();if(!blob.size)throw new Error('Máy chủ trả về tệp âm thanh rỗng.');
   if(aiUrl)URL.revokeObjectURL(aiUrl);aiUrl=URL.createObjectURL(new Blob([blob],{type:'audio/mpeg'}));aiAudio.src=aiUrl;aiAudio.classList.remove('hidden');aiDownload.classList.remove('hidden');
   aiDownload.onclick=()=>{const a=document.createElement('a');a.href=aiUrl;a.download='voice-studio-ai.mp3';document.body.appendChild(a);a.click();a.remove()};
-  aiSay('Đã tạo MP3. Nhấn Play để nghe hoặc Tải MP3 để lưu vào iPhone.','good');try{await aiAudio.play()}catch(e){aiSay('Đã tạo MP3 thành công. Hãy nhấn Play để nghe.','good')}
- }catch(e){aiSay(String(e.message||e).includes('Failed to fetch')?'Không kết nối được Worker. Kiểm tra URL, cấu hình CORS và mở lại bằng Safari.':String(e.message||e),'bad')}
+  aiSay('Đã tạo MP3. Nhấn Play để nghe hoặc Tải MP3 để lưu vào máy.','good');try{await aiAudio.play()}catch(e){aiSay('Đã tạo MP3 thành công. Hãy nhấn Play để nghe.','good')}
+ }catch(e){aiSay(String(e.message||e).includes('Failed to fetch')?'Không kết nối được Worker. Kiểm tra URL, CORS và kết nối Internet.':String(e.message||e),'bad')}
  finally{btn.disabled=false;btn.textContent='✦ TẠO GIỌNG AI MP3'}
 });
 window.addEventListener('load',()=>setTimeout(()=>{try{$ai('aiHealth').click()}catch(e){}},900));
