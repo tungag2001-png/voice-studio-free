@@ -1,29 +1,49 @@
-# Voice Studio AI Gateway setup
+# Voice Studio — triển khai chế độ AI
 
-GitHub Pages is static hosting and cannot keep an ElevenLabs API key secret. The optional AI mode therefore uses a separate Cloudflare Worker as a secure proxy.
+Website chính vẫn được xuất bản bằng GitHub Pages. Chế độ đọc miễn phí dùng giọng có sẵn trên thiết bị; chế độ AI dùng Cloudflare Worker làm cổng bảo vệ API key trước khi gọi ElevenLabs.
 
-## 1. Create the Worker
-1. Sign in to Cloudflare and open Workers & Pages.
-2. Create a Worker named `voice-studio-ai`.
-3. Replace its starter code with the contents of `worker.js` from this package.
-4. In Worker Settings → Variables and Secrets, add two **Secrets**:
-   - `ELEVENLABS_API_KEY`: your ElevenLabs API key.
-   - `VOICE_STUDIO_ACCESS_TOKEN`: create a long random password/token of your own (at least 32 characters).
-   Do not put either secret in GitHub. The access token is entered into the app's password field; the ElevenLabs key stays only in Cloudflare.
-5. Deploy the Worker and copy its `https://....workers.dev` URL.
+## Cấu hình Cloudflare Builds
 
-## 2. Connect the website
-1. Open https://tungag2001-png.github.io/voice-studio-free/ in Safari.
-2. In “Giọng AI tự nhiên”, paste the Worker URL, your private access token, and a Voice ID you are permitted to use.
-3. Enter text and tap “TẠO GIỌNG AI MP3”.
+Repository: `tungag2001-png/voice-studio-free`, branch `main`.
 
-The website remembers only the Worker URL and Voice ID in this browser. The ElevenLabs key remains in the Worker secret store. Text is sent to Cloudflare Worker and then to ElevenLabs for synthesis.
+- Project / Worker name: **voice-studio-free** (phải khớp chính xác với `name` trong `wrangler.toml`).
+- Root directory: `/`
+- Build command: để trống (dự án Worker không cần build step riêng).
+- Deploy command: `npx wrangler deploy`
+- Preview command: `npx wrangler preview`
 
-## 3. Free plan and usage
-ElevenLabs currently advertises 10,000 credits/month on its free plan. Free-tier use is non-commercial and requires attribution under ElevenLabs' terms. Do not use free-tier generated audio in monetized videos, paid client work, or ads unless your plan/license permits it. Confirm current terms and quota in your account.
+Không thêm `worker.js` vào cuối lệnh deploy; Wrangler đọc entrypoint từ `wrangler.toml`. Trong Cloudflare Workers Builds, Wrangler dùng phiên bản khai báo trong `package.json`.
 
-## Notes
-- The free iPhone voice mode remains available without this Worker.
-- Flash v2.5 supports Vietnamese.
-- The Worker only accepts requests from the GitHub Pages origin above. If you use a custom domain, update `ALLOWED_ORIGIN` in `worker.js`.
-- The Worker checks a private access token in addition to the website origin. This is suitable for personal testing, not a public multi-user service; add Cloudflare rate limiting before distributing it widely.
+## Thêm hai Secret ở runtime
+
+Cloudflare Dashboard → Workers & Pages → `voice-studio-free` → Settings → Variables and Secrets → Add → chọn **Secret**:
+
+1. `ELEVENLABS_API_KEY`: API key của tài khoản ElevenLabs.
+2. `VOICE_STUDIO_ACCESS_TOKEN`: một chuỗi bí mật ngẫu nhiên do bạn tạo, tối thiểu 32 ký tự.
+
+Không đặt hai giá trị này trong GitHub hoặc trong mã HTML. Sau khi thêm Secret, redeploy Worker để chắc chắn phiên bản mới nhận được binding.
+
+## Kết nối từ website
+
+Mở https://tungag2001-png.github.io/voice-studio-free/:
+
+1. Nhập URL Worker có dạng `https://voice-studio-free.<subdomain>.workers.dev`.
+2. Nhập mã `VOICE_STUDIO_ACCESS_TOKEN` vào ô mã truy cập.
+3. Nhấn **Kiểm tra máy chủ**. Khi cả hai Secret đã được cấu hình, trạng thái sẽ báo kết nối thành công.
+4. Nhấn **Tải giọng tiếng Việt** để lấy danh sách giọng API tài khoản đang được phép dùng. Chọn một giọng; hoặc nhập Voice ID thủ công.
+5. Nhập văn bản và nhấn **TẠO GIỌNG AI MP3**.
+
+## Ghi chú về giọng và hạn mức
+
+- Worker dùng model `eleven_flash_v2_5`, có hỗ trợ tiếng Việt.
+- Endpoint giọng dùng `/v2/voices`; quyền truy cập Voice Library có thể khác nhau tùy gói tài khoản. Nếu danh sách API không có giọng bạn muốn, bạn có thể nhập Voice ID của một giọng mà tài khoản được phép dùng.
+- Gói miễn phí của ElevenLabs hiện hiển thị 10.000 credits/tháng nhưng không có giấy phép thương mại. Nội dung đăng chia sẻ từ gói miễn phí phải ghi công ElevenLabs theo điều khoản của họ. Kiểm tra trang giá và điều khoản trước khi sử dụng cho mục đích kiếm tiền, quảng cáo hoặc khách hàng.
+- Văn bản được gửi qua Worker tới ElevenLabs để tổng hợp. Chế độ giọng đọc thiết bị không gửi văn bản lên máy chủ.
+- Worker có kiểm tra Origin và mã truy cập cá nhân, nhưng trước khi chia sẻ với nhiều người cần cấu hình Cloudflare rate limiting cho endpoint `/tts`.
+
+## Chẩn đoán nhanh
+
+- `/health` báo thiếu Secret: thêm đúng tên Secret tại Worker runtime rồi Deploy lại.
+- HTTP 401: mã truy cập nhập trong trang không trùng `VOICE_STUDIO_ACCESS_TOKEN`.
+- HTTP 429: chạm giới hạn tốc độ hoặc hạn mức ElevenLabs.
+- Build fail: kiểm tra tên Worker trong trang Cloudflare có đúng `voice-studio-free`; Deploy command phải là `npx wrangler deploy`; Root directory là `/`.
