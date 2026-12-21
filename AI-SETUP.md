@@ -49,3 +49,16 @@ Thiết lập khởi đầu cho giọng kể chuyện: stability 0.55, similarit
 - Worker HTTP 503: chưa có Secret ELEVENLABS_API_KEY.
 - HTTP 429: giới hạn tốc độ hoặc credits ElevenLabs đã hết.
 - Chế độ miễn phí trên máy đọc được nhưng không có MP3: đây là giới hạn của Web Speech API; MP3 là chức năng AI.
+
+
+## Preset kể chuyện trầm nghiêm – tham chiếu phong cách Tĩnh Đao
+
+Ứng dụng có preset phong cách kể chuyện nghiêm, trầm và dứt khoát. Preset chọn giọng thư viện **Tung Dang – Deep, Warm and Resonant** (Voice ID `3VnrjnYrskPMDsapTr8X`) và model Eleven v3 với chỉ dẫn diễn đạt tổng quát: low, steady, serious documentary narration; deliberate pacing; precise emphasis; restrained urgency.
+
+Đây là mô phỏng các đặc điểm phong cách, không sao chép danh tính giọng nói của người dẫn Tĩnh Đao. Clip tham chiếu bạn đã gửi có tần số cơ bản trung vị đo được khoảng 86 Hz, cho thấy nền giọng rất trầm; kết quả tổng hợp vẫn phụ thuộc giọng gốc mà tài khoản ElevenLabs được quyền sử dụng.
+
+- Eleven v3 hỗ trợ tiếng Việt và thẻ chỉ dẫn cảm xúc/nhịp đọc; giới hạn tối đa khoảng 3.000 ký tự mỗi yêu cầu. Trong app giới hạn 2.850 ký tự để dành chỗ cho thẻ chỉ dẫn.
+- Eleven v3 không hỗ trợ tham số speed; thanh tốc độ sẽ bị khóa khi chọn model này. Nhịp đọc được điều khiển bằng giọng gốc, văn bản, dấu câu và chỉ dẫn.
+- Flash v2.5 vẫn có sẵn cho văn bản dài và cho phép chỉnh tốc độ.
+
+Tham khảo model/languages và audio tags: https://elevenlabs.io/docs/overview/models/ ; https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-audio-tags-work-with-eleven-v3-and-v4
