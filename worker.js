@@ -38,17 +38,20 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
-    if (origin !== ALLOWED_ORIGIN) {
-      return json({ error: "Origin không được phép." }, 403, headers);
-    }
-
-    if (url.pathname === "/health" && request.method === "GET") {
+    // Safe origin-less health probes for direct checks and monitoring.
+    // Only expose whether secrets exist, never their values.
+    if (url.pathname === "/health" && request.method === "GET" &&
+        (origin === ALLOWED_ORIGIN || origin === "")) {
       return json({
         ok: true,
         service: "Voice Studio AI Gateway",
         apiKeyConfigured: Boolean(env.ELEVENLABS_API_KEY),
         accessTokenConfigured: Boolean(env.VOICE_STUDIO_ACCESS_TOKEN)
       }, 200, headers);
+    }
+
+    if (origin !== ALLOWED_ORIGIN) {
+      return json({ error: "Origin không được phép." }, 403, headers);
     }
 
     if (url.pathname !== "/tts" && url.pathname !== "/voices") {
