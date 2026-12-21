@@ -6,12 +6,45 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><title>VOICE STUDIO FREE</title>
 <style>
 :root{color-scheme:dark;--bg:#111018;--panel:#1d1b29;--line:#393548;--muted:#b5afc5;--accent:#b99aff;--fg:#f8f6ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(155deg,#21172e,#101018 60%);color:var(--fg);font:16px "Segoe UI",Arial,sans-serif}main{max-width:1040px;margin:auto;padding:22px 15px calc(35px + env(safe-area-inset-bottom))}header{display:flex;gap:12px;align-items:center;margin:8px 3px 22px}.logo{width:48px;height:48px;border-radius:15px;background:#35264b;display:grid;place-items:center;font-size:25px}h1{font-size:21px;margin:0}header p,.hint,footer{color:var(--muted)}header p{margin:4px 0;font-size:13px}.card{background:#1d1b29;border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0}h2{font-size:16px;margin:0 0 12px}textarea{display:block;width:100%;min-height:210px;resize:vertical;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:13px;padding:13px;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}select{width:100%;background:#111018;color:var(--fg);padding:13px;border:1px solid var(--line);border-radius:12px;font-size:15px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:13px 0 7px}label{font-size:14px}output{color:var(--accent);font-size:13px}input[type=range]{width:100%;accent-color:var(--accent)}.hint{font-size:13px;line-height:1.5}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}button{border:0;border-radius:13px;padding:14px 10px;background:#302a40;color:white;font-size:15px;font-weight:700}button.primary{grid-column:1/-1;background:var(--accent);color:#171020;padding:17px}button:disabled{opacity:.38}.status{background:#111018;border:1px solid #393548;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.notice{background:#382d1d;border:1px solid #725b2c;color:#ffe1a0;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}.good{background:#183126;border-color:#32634b;color:#b8f2d0}.bad{background:#3b2025;border-color:#713a43;color:#ffc4cb}footer{text-align:center;font-size:12px;line-height:1.6;padding:12px 5px}.hidden{display:none!important}
-</style></head>
+
+<style>
+@media(min-width:980px){
+ body{min-height:100vh}
+ main{max-width:1420px;padding:28px 28px 40px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(430px,.92fr);gap:14px 20px;align-items:start}
+ header,#previewWarn,footer{grid-column:1/-1}
+ header{margin-bottom:8px}
+ header .brand{flex:1}
+ header #installApp{max-width:220px;background:#41345b}
+ #inputCard{grid-column:1;grid-row:2}
+ #localVoiceCard{grid-column:1;grid-row:3}
+ #settingsCard{grid-column:1;grid-row:4}
+ #controlsCard{grid-column:1;grid-row:5}
+ #aiCard{grid-column:2;grid-row:2 / span 4}
+ textarea{min-height:300px}
+}
+@media(max-width:979px){
+ header #installApp{margin-left:auto;font-size:12px;padding:10px 8px}
+}
+button,select,input,textarea{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #c6a7ff;outline-offset:2px}
+#voiceHelp{margin-bottom:0}
+#aiVoicePreview,#aiAudio{display:block;max-width:100%}
+</style>
+</head>
 <body><main>
-<header><div class="logo">♫</div><div><h1>VOICE STUDIO FREE</h1><p>Đọc tiếng Việt trên Windows 10, laptop và iPhone · Có chế độ AI xuất MP3</p></div></header>
+<header><div class="logo">♫</div><div class="brand"><h1>VOICE STUDIO FREE</h1><p>Trợ lý chuyển văn bản tiếng Việt thành giọng nói · Windows 10 / iPhone</p></div><button id="installApp" class="hidden" type="button">Cài ứng dụng lên máy</button></header>
 <div id="previewWarn" class="notice hidden">Bạn đang mở bản xem trước trong một ứng dụng. Hãy mở website đã xuất bản bằng Safari để dùng chức năng đọc.</div>
-<section class="card"><h2>01 · Nội dung cần đọc</h2><textarea id="text" maxlength="30000">Có những lúc trong cuộc đời, chúng ta cần chậm lại một chút. Không phải để bỏ cuộc, mà để nhìn lại con đường mình đã đi qua. Bởi đôi khi, điều quý giá nhất không phải là đi nhanh đến đâu, mà là hiểu được mình thực sự muốn gì.</textarea><div class="row"><span class="hint">Văn bản xử lý trên thiết bị</span><output id="count">Đang khởi tạo…</output></div></section>
-<section class="card"><h2>02 · Giọng đọc tiếng Việt miễn phí trên máy</h2>
+<section class="card" id="inputCard"><h2>01 · Văn bản cần đọc</h2>
+<textarea id="text" maxlength="30000">Có những lúc trong cuộc đời, chúng ta cần chậm lại một chút. Không phải để bỏ cuộc, mà để nhìn lại con đường mình đã đi qua. Bởi đôi khi, điều quý giá nhất không phải là đi nhanh đến đâu, mà là hiểu được mình thực sự muốn gì.</textarea>
+<div class="row"><span class="hint">Nội dung được giữ trên thiết bị khi đọc miễn phí</span><output id="count">0 ký tự</output></div>
+<div class="buttons" style="margin-top:10px">
+<button id="importText" type="button">＋ Mở tệp TXT</button>
+<button id="exportText" type="button">⬇ Lưu văn bản TXT</button>
+</div>
+<input id="textFile" class="hidden" type="file" accept=".txt,.md,text/plain">
+<p class="hint">Hỗ trợ dán văn bản trực tiếp hoặc mở tệp .txt / .md. Giới hạn 30.000 ký tự mỗi lần tạo MP3 AI.</p>
+</section>
+<section class="card" id="localVoiceCard"><h2>02 · Giọng đọc tiếng Việt miễn phí trên máy</h2>
 <select id="voice"><option value="">Đang kiểm tra giọng tiếng Việt…</option></select>
 <div class="buttons" style="margin-top:10px">
 <button id="refreshVoices" type="button">↻ Tải lại danh sách giọng</button>
@@ -20,7 +53,7 @@
 <p id="voiceHelp" class="hint" aria-live="polite">Ứng dụng chỉ hiển thị giọng có mã ngôn ngữ tiếng Việt (vi-VN), không tự chọn nhầm giọng tiếng Anh.</p>
 <div id="windowsVoiceHelp" class="notice hidden">
 <strong>Chưa thấy giọng tiếng Việt trên Windows 10?</strong><br>
-Windows 10 có giọng TTS tiếng Việt nam tên <strong>An</strong>. Hãy cài giọng này:
+Windows có giọng TTS tiếng Việt nam tên <strong>An</strong>. Trên Windows 10 có thể cài qua phần Speech. Để có giọng tự nhiên hơn, hãy ưu tiên mở ứng dụng bằng <strong>Microsoft Edge</strong>, nơi có thể cung cấp NamMinh Online (Natural):
 <ol style="padding-left:20px;line-height:1.7">
 <li>Nhấn <strong>Windows + Ctrl + N</strong> để mở cài đặt Trình tường thuật.</li>
 <li>Trong phần giọng đọc, chọn <strong>Add legacy voices</strong> (Thêm giọng cũ) để mở cài đặt Speech.</li>
@@ -30,6 +63,7 @@ Windows 10 có giọng TTS tiếng Việt nam tên <strong>An</strong>. Hãy cà
 <a href="ms-settings:speech" style="color:#d9c6ff">Mở cài đặt Speech của Windows</a> ·
 <a href="https://support.microsoft.com/vi-vn/accessibility/windows/narrator/appendix-a-supported-languages-and-voices" target="_blank" rel="noopener" style="color:#d9c6ff">Hướng dẫn Microsoft</a>
 </div>
+<p class="hint" id="edgeVoiceHelp">Trên Windows 10, nên dùng Microsoft Edge và cho phép Internet để nhận giọng đọc trực tuyến NamMinh / HoaiMy khi được trình duyệt cung cấp. Chrome có thể không liệt kê các giọng Edge Natural.</p>
 <p class="hint" id="iosVoiceHelp">Trên iPhone: vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc → Tiếng Việt để tải giọng, sau đó tải lại trang.</p>
 </section>
 <section class="card" id="aiCard">
@@ -64,8 +98,8 @@ Windows 10 có giọng TTS tiếng Việt nam tên <strong>An</strong>. Hãy cà
 <button id="aiDownload" class="hidden" style="width:100%;margin-top:9px">⬇ TẢI MP3</button>
 <p class="notice">Lưu ý: gói ElevenLabs miễn phí chỉ dành cho mục đích phi thương mại và yêu cầu ghi công theo điều khoản của họ. Nếu dùng video kiếm tiền/quảng cáo, hãy kiểm tra giấy phép thương mại trước.</p>
 </section>
-<section class="card"><h2>04 · Tùy chỉnh giọng đọc thiết bị</h2><div class="row"><label for="rate">Tốc độ đọc</label><output id="rateVal">0.90×</output></div><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.9"><div class="row"><label for="pitch">Cao độ</label><output id="pitchVal">1.00</output></div><input id="pitch" type="range" min="0.7" max="1.3" step="0.05" value="1"><div class="row"><label for="volume">Âm lượng</label><output id="volumeVal">100%</output></div><input id="volume" type="range" min="0.1" max="1" step="0.05" value="1"></section>
-<section class="card"><h2>05 · Điều khiển giọng đọc</h2><div class="buttons"><button class="primary" id="play">▶ BẮT ĐẦU ĐỌC</button><button id="pause" disabled>Ⅱ Tạm dừng</button><button id="resume" disabled>▶ Tiếp tục</button><button id="stop" disabled>■ Dừng</button></div><p id="status" class="status" role="status" aria-live="polite">Đang kiểm tra khả năng đọc trên thiết bị…</p></section>
+<section class="card" id="settingsCard"><h2>04 · Tùy chỉnh giọng đọc miễn phí</h2><div class="row"><label for="rate">Tốc độ đọc</label><output id="rateVal">0.90×</output></div><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.9"><div class="row"><label for="pitch">Cao độ</label><output id="pitchVal">1.00</output></div><input id="pitch" type="range" min="0.7" max="1.3" step="0.05" value="1"><div class="row"><label for="volume">Âm lượng</label><output id="volumeVal">100%</output></div><input id="volume" type="range" min="0.1" max="1" step="0.05" value="1"></section>
+<section class="card" id="controlsCard"><h2>05 · Điều khiển đọc văn bản</h2><div class="buttons"><button class="primary" id="play">▶ BẮT ĐẦU ĐỌC</button><button id="pause" disabled>Ⅱ Tạm dừng</button><button id="resume" disabled>▶ Tiếp tục</button><button id="stop" disabled>■ Dừng</button></div><p id="status" class="status" role="status" aria-live="polite">Đang kiểm tra khả năng đọc trên thiết bị…</p></section>
 <footer>Chế độ miễn phí dùng giọng tiếng Việt cài trên thiết bị. Chế độ AI cần máy chủ riêng, tài khoản ElevenLabs và Internet. Nội dung AI được gửi tới ElevenLabs để tổng hợp giọng.</footer>
 </main>
 <script>
@@ -80,37 +114,75 @@ function refreshVoices(){
  const all=synth.getVoices()||[];
  voices=all.filter(v=>/^vi([_-]|$)/i.test((v.lang||'').trim()));
  const sel=$('voice'),old=sel.value;sel.innerHTML='';
+ const isWindows=/Windows/i.test(navigator.userAgent);
+ const isEdge=/Edg\//i.test(navigator.userAgent);
  if(!voices.length){
-  sel.add(new Option('Chưa cài hoặc trình duyệt chưa nhận giọng tiếng Việt',''));
+  sel.add(new Option('Chưa phát hiện giọng tiếng Việt trên trình duyệt này',''));
   $('previewLocal').disabled=true;
-  const isWindows=/Windows/i.test(navigator.userAgent);
   $('windowsVoiceHelp').classList.toggle('hidden',!isWindows);
   $('iosVoiceHelp').classList.toggle('hidden',isWindows);
-  $('voiceHelp').textContent=isWindows
-   ? 'Máy hiện chưa cung cấp giọng vi-VN cho trình duyệt. Cài giọng Microsoft An theo hướng dẫn bên dưới, đóng hẳn rồi mở lại Chrome/Edge và tải lại danh sách.'
-   : 'Thiết bị chưa cung cấp giọng vi-VN. Trên iPhone hãy tải giọng Tiếng Việt trong Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc.';
-  sayStatus('Chưa tìm thấy giọng tiếng Việt. Ứng dụng đã khóa việc đọc bằng giọng tiếng Anh để tránh phát âm sai.','bad');
+  if($('edgeVoiceHelp'))$('edgeVoiceHelp').classList.toggle('hidden',!isWindows);
+  $('voiceHelp').textContent=isWindows&&!isEdge
+   ? 'Bạn đang dùng trình duyệt không phải Edge hoặc trình duyệt chưa cung cấp giọng vi-VN. Hãy thử mở trang này bằng Microsoft Edge để nhận giọng NamMinh Online (Natural) / HoaiMy nếu có.'
+   : isWindows
+    ? 'Microsoft Edge chưa trả về giọng tiếng Việt. Kiểm tra kết nối Internet và cài Vietnamese Speech trong Windows 10.'
+    : 'Thiết bị chưa cung cấp giọng vi-VN. Hãy tải giọng Tiếng Việt trong cài đặt Trợ năng của iPhone.';
+  sayStatus('Chưa tìm thấy giọng tiếng Việt trên trình duyệt này. Ứng dụng không dùng giọng tiếng Anh thay thế.','bad');
   return;
  }
- voices.sort((a,b)=>{
-  const an=/\bAn\b/i.test(a.name)?-1:0;
-  const bn=/\bAn\b/i.test(b.name)?-1:0;
-  return an-bn || a.name.localeCompare(b.name);
+ const priority=v=>{
+  const n=(v.name||'').toLowerCase();
+  if(n.includes('namminh')&&n.includes('natural'))return 0;
+  if(n.includes('an')&&(n.includes('microsoft')||n==='an'))return 1;
+  if(n.includes('tung dang'))return 2;
+  if(n.includes('hoaimy')&&n.includes('natural'))return 3;
+  if(n.includes('hoaimy'))return 4;
+  if(v.localService===false)return 5;
+  return 10;
+ };
+ voices.sort((a,b)=>priority(a)-priority(b)||a.name.localeCompare(b.name));
+ voices.forEach(v=>{
+  const option=new Option(`${v.name} · ${v.lang}`,v.voiceURI);
+  sel.add(option);
  });
- voices.forEach(v=>sel.add(new Option(`${v.name} · ${v.lang}`,v.voiceURI)));
+ const saved=(()=>{try{return localStorage.getItem('vs_localVoice')}catch(e){return ''}})();
  if(old&&voices.some(v=>v.voiceURI===old))sel.value=old;
+ else if(saved&&voices.some(v=>v.voiceURI===saved))sel.value=saved;
  else sel.selectedIndex=0;
  $('previewLocal').disabled=false;
  $('windowsVoiceHelp').classList.add('hidden');$('iosVoiceHelp').classList.add('hidden');
- $('voiceHelp').textContent=`Đã nhận ${voices.length} giọng tiếng Việt trên thiết bị. Chọn giọng và nhấn Nghe thử trước khi đọc văn bản dài.`;
+ if($('edgeVoiceHelp'))$('edgeVoiceHelp').classList.toggle('hidden',!isWindows);
+ $('voiceHelp').textContent=`Đã nhận ${voices.length} giọng tiếng Việt. Ưu tiên giọng tự nhiên NamMinh nếu có; chọn một giọng và nghe thử trước khi đọc nội dung dài.`;
  sayStatus(`Đã nhận ${voices.length} giọng tiếng Việt. Sẵn sàng đọc.`,'good');
 }
 function setButtons(active,paused=false){$('pause').disabled=!active||paused;$('resume').disabled=!active||!paused;$('stop').disabled=!active}
 function splitText(s,max=180){const sentences=s.replace(/\s+/g,' ').match(/[^.!?。！？]+[.!?。！？]?/g)||[s];let out=[],buf='';for(let sentence of sentences){sentence=sentence.trim();if(!sentence)continue;while(sentence.length>max){if(buf){out.push(buf);buf=''}let cut=sentence.lastIndexOf(' ',max);if(cut<50)cut=max;out.push(sentence.slice(0,cut).trim());sentence=sentence.slice(cut).trim()}if((buf+' '+sentence).trim().length>max&&buf){out.push(buf);buf=sentence}else buf=(buf+' '+sentence).trim()}if(buf)out.push(buf);return out}
 function selectedVoice(){return voices.find(v=>v.voiceURI===$('voice').value)||null}
 function finish(id,msg,kind=''){if(id!==run)return;clearTimeout(watchdog);setButtons(false);sayStatus(msg,kind)}
-function speakNext(id){if(id!==run)return;if(part>=parts.length){finish(id,'Đã đọc xong toàn bộ nội dung.','good');return}const u=new SpeechSynthesisUtterance(parts[part]),v=selectedVoice();if(!v){finish(id,'Không có giọng đọc khả dụng. Hãy cài giọng tiếng Việt trong Cài đặt iPhone.','bad');return}u.voice=v;u.lang=v.lang||'vi-VN';u.rate=+$('rate').value;u.pitch=+$('pitch').value;u.volume=+$('volume').value;let didStart=false;u.onstart=()=>{didStart=true;clearTimeout(watchdog);sayStatus(`Đang đọc đoạn ${part+1}/${parts.length} · ${v.name}`)};u.onend=()=>{if(id!==run)return;clearTimeout(watchdog);part++;speakNext(id)};u.onerror=e=>{if(id===run)finish(id,`Thiết bị không phát được giọng đọc (${e.error||'lỗi không xác định'}). Hãy thử tải giọng tiếng Việt khác và mở bằng Safari.`,'bad')};synth.speak(u);watchdog=setTimeout(()=>{if(id===run&&!didStart&&synth.pending){synth.cancel();finish(id,'Lệnh đọc không được iPhone tiếp nhận. Hãy mở bằng Safari thật rồi thử lại.','bad')}},5000)}
+function speakNext(id){if(id!==run)return;if(part>=parts.length){finish(id,'Đã đọc xong toàn bộ nội dung.','good');return}const u=new SpeechSynthesisUtterance(parts[part]),v=selectedVoice();if(!v){finish(id,'Không có giọng đọc khả dụng. Hãy cài giọng tiếng Việt trong Windows hoặc iPhone.','bad');return}u.voice=v;u.lang=v.lang||'vi-VN';u.rate=+$('rate').value;u.pitch=+$('pitch').value;u.volume=+$('volume').value;let didStart=false;u.onstart=()=>{didStart=true;clearTimeout(watchdog);sayStatus(`Đang đọc đoạn ${part+1}/${parts.length} · ${v.name}`)};u.onend=()=>{if(id!==run)return;clearTimeout(watchdog);part++;speakNext(id)};u.onerror=e=>{if(id===run)finish(id,`Thiết bị không phát được giọng đọc (${e.error||'lỗi không xác định'}). Hãy thử chọn giọng tiếng Việt khác hoặc mở bằng Microsoft Edge.`,'bad')};synth.speak(u);watchdog=setTimeout(()=>{if(id===run&&!didStart&&synth.pending){synth.cancel();finish(id,'Trình duyệt chưa tiếp nhận lệnh đọc. Hãy dùng Microsoft Edge bản mới và thử lại.','bad')}},5000)}
 $('text').addEventListener('input',updateCount);updateCount();
+$('importText').addEventListener('click',()=>$('textFile').click());
+$('textFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.size>2*1024*1024){sayStatus('Tệp quá lớn. Hãy dùng tệp văn bản dưới 2 MB.','bad');e.target.value='';return}
+ try{const text=await file.text();$('text').value=text.slice(0,30000);updateCount();sayStatus('Đã mở tệp '+file.name+'.','good')}
+ catch(error){sayStatus('Không đọc được tệp: '+(error.message||error),'bad')}
+ e.target.value='';
+});
+$('exportText').addEventListener('click',()=>{
+ const blob=new Blob([$('text').value],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='voice-studio-van-ban.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();installPrompt=event;$('installApp').classList.remove('hidden');
+});
+$('installApp').addEventListener('click',async()=>{
+ if(!installPrompt){sayStatus('Trong Microsoft Edge, mở menu … → Apps → Install this site as an app.','good');return}
+ installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').classList.add('hidden');
+});
+if(window.matchMedia('(display-mode: standalone)').matches)$('installApp').classList.add('hidden');
 [['rate','rateVal',v=>(+v).toFixed(2)+'×'],['pitch','pitchVal',v=>(+v).toFixed(2)],['volume','volumeVal',v=>Math.round(v*100)+'%']].forEach(([id,out,fmt])=>$(id).addEventListener('input',e=>$(out).textContent=fmt(e.target.value)));
 if(!supported){$('previewWarn').classList.remove('hidden');sayStatus('Trình duyệt hiện tại không hỗ trợ đọc văn bản. Hãy dùng Chrome, Edge hoặc Safari bản mới.','bad')}else{
  refreshVoices();
@@ -120,6 +192,7 @@ if(!supported){$('previewWarn').classList.remove('hidden');sayStatus('Trình duy
  setTimeout(voicePoll,250);
 }
 $('refreshVoices').addEventListener('click',()=>{refreshVoices();if(!voices.length)sayStatus('Vẫn chưa thấy giọng vi-VN. Trên Windows 10 hãy cài giọng An, sau đó đóng hoàn toàn và mở lại trình duyệt.','bad')});
+$('voice').addEventListener('change',()=>{try{localStorage.setItem('vs_localVoice',$('voice').value)}catch(e){}});
 $('previewLocal').addEventListener('click',()=>{
  const v=selectedVoice();
  if(!v){sayStatus('Chưa có giọng tiếng Việt để nghe thử. Hãy cài giọng tiếng Việt trên máy rồi tải lại danh sách.','bad');return}
