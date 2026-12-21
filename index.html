@@ -83,6 +83,7 @@ Windows có giọng TTS tiếng Việt nam tên <strong>An</strong>. Trên Windo
   <button id="aiTinhDaoPreset" type="button">Preset kể chuyện trầm nghiêm · Tĩnh Đao</button>
   <button id="aiPreview" type="button">Nghe thử giọng · đoạn mẫu</button>
   <button id="aiHealth" type="button">Kiểm tra máy chủ</button>
+  <button id="aiUsage" type="button">Kiểm tra credits</button>
   <button id="aiLoadVoices" type="button">Tải giọng tiếng Việt</button>
 </div>
 <p class="hint">Preset Tĩnh Đao là mô phỏng phong cách chung: nam miền Bắc rất trầm, giọng chắc, nghiêm, nhịp có khoảng nghỉ và nhấn câu. Ứng dụng không sao chép danh tính giọng nói của người dẫn kênh.</p><p class="hint">Đoạn nghe thử khoảng 150 ký tự, chỉ tiêu thụ một lượng credits nhỏ. Hãy nghe và chọn giọng phù hợp trước khi chuyển văn bản dài.</p>
@@ -90,7 +91,7 @@ Windows có giọng TTS tiếng Việt nam tên <strong>An</strong>. Trên Windo
 <audio id="aiVoicePreview" class="hidden" controls playsinline style="width:100%;margin:0 0 12px"></audio>
 <input id="aiNarrationStyle" type="hidden" value="natural">
 <label for="aiModel">Mô hình giọng đọc</label>
-<select id="aiModel" style="margin:7px 0 8px"><option value="eleven_flash_v2_5">Flash v2.5 · nhanh, phù hợp văn bản dài</option><option value="eleven_v3">Eleven v3 · biểu cảm, nhấn nhịp (tối đa 2.850 ký tự)</option></select><p class="hint" id="aiModelHelp">Flash v2.5 phù hợp nội dung dài. Eleven v3 hỗ trợ thẻ chỉ dẫn nhịp và cảm xúc, phù hợp preset kể chuyện trầm nghiêm.</p>
+<select id="aiModel" style="margin:7px 0 8px"><option value="eleven_v4" selected>Eleven v4 · biểu cảm, chất lượng cao · khuyên dùng</option><option value="eleven_flash_v2_5">Flash v2.5 · nhanh, văn bản dài, chỉnh tốc độ</option><option value="eleven_v3">Eleven v3 · lựa chọn cũ (tối đa 2.850 ký tự)</option></select><p class="hint" id="aiModelHelp">Eleven v4 là mô hình biểu cảm mới, hỗ trợ thẻ chỉ dẫn giọng đọc. Flash v2.5 phù hợp văn bản dài và cho phép chỉnh tốc độ.</p>
 <div class="row"><label for="aiStability">Độ ổn định</label><output id="aiStabilityVal">0.55</output></div><input id="aiStability" type="range" min="0" max="1" step="0.05" value="0.55">
 <div class="row"><label for="aiStyle">Biểu cảm</label><output id="aiStyleVal">0.05</output></div><input id="aiStyle" type="range" min="0" max="1" step="0.05" value="0.05">
 <div class="row"><label for="aiSpeed">Tốc độ giọng AI</label><output id="aiSpeedVal">0.93×</output></div><input id="aiSpeed" type="range" min="0.7" max="1.2" step="0.05" value="0.93">
@@ -100,7 +101,7 @@ Windows có giọng TTS tiếng Việt nam tên <strong>An</strong>. Trên Windo
 <p id="aiStatus" class="status" role="status" aria-live="polite">Chế độ AI chưa được kết nối. Chế độ đọc miễn phí trên thiết bị vẫn dùng bình thường.</p>
 <audio id="aiAudio" class="hidden" controls playsinline style="width:100%;margin-top:10px"></audio>
 <button id="aiDownload" class="hidden" style="width:100%;margin-top:9px">⬇ TẢI MP3</button>
-<p class="notice">Lưu ý: gói ElevenLabs miễn phí chỉ dành cho mục đích phi thương mại và yêu cầu ghi công theo điều khoản của họ. Nếu dùng video kiếm tiền/quảng cáo, hãy kiểm tra giấy phép thương mại trước.</p>
+<p class="notice">Tài khoản của bạn đang ở gói Starter. ElevenLabs công bố gói này có Commercial License cho Speech và Music; vẫn cần tuân thủ Điều khoản và chính sách nội dung của ElevenLabs khi xuất bản hoặc kiếm tiền.</p>
 </section>
 <section class="card" id="settingsCard"><h2>04 · Tùy chỉnh giọng đọc miễn phí</h2><div class="row"><label for="rate">Tốc độ đọc</label><output id="rateVal">0.90×</output></div><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.9"><div class="row"><label for="pitch">Cao độ</label><output id="pitchVal">1.00</output></div><input id="pitch" type="range" min="0.7" max="1.3" step="0.05" value="1"><div class="row"><label for="volume">Âm lượng</label><output id="volumeVal">100%</output></div><input id="volume" type="range" min="0.1" max="1" step="0.05" value="1"></section>
 <section class="card" id="controlsCard"><h2>05 · Điều khiển đọc văn bản</h2><div class="buttons"><button class="primary" id="play">▶ BẮT ĐẦU ĐỌC</button><button id="pause" disabled>Ⅱ Tạm dừng</button><button id="resume" disabled>▶ Tiếp tục</button><button id="stop" disabled>■ Dừng</button></div><p id="status" class="status" role="status" aria-live="polite">Đang kiểm tra khả năng đọc trên thiết bị…</p></section>
@@ -248,17 +249,21 @@ $ai('aiWarmPreset').addEventListener('click',()=>{
  aiSay('Đã chọn Tung Dang · nam miền Bắc, trầm ấm, cấu hình tự nhiên.','good');
 });
 function updateAiModelUi(){
- const v=$ai('aiModel').value, v3=v==='eleven_v3';
- $ai('aiSpeed').disabled=v3;
- $ai('aiSpeedVal').textContent=v3?'— (v3 không hỗ trợ)':(+($ai('aiSpeed').value)).toFixed(2)+'×';
- $ai('aiModelHelp').textContent=v3
-  ? 'Eleven v3 hỗ trợ tiếng Việt và thẻ chỉ dẫn diễn đạt. Giới hạn 2.850 ký tự/lần trong preset này; tốc độ phụ thuộc voice và cách ngắt câu.'
-  : 'Flash v2.5 phù hợp văn bản dài, phản hồi nhanh và cho phép chỉnh tốc độ trực tiếp.';
+ const v=$ai('aiModel').value, v3=v==='eleven_v3', v4=v==='eleven_v4';
+ $ai('aiSpeed').disabled=v3||v4;
+ $ai('aiSpeedVal').textContent=(v3||v4)?'— (mô hình không hỗ trợ)':(+($ai('aiSpeed').value)).toFixed(2)+'×';
+ $ai('aiStyle').disabled=v4;
+ $ai('aiStyleVal').textContent=v4?'— (v4 không dùng)':(+($ai('aiStyle').value)).toFixed(2);
+ $ai('aiModelHelp').textContent=v4
+  ? 'Eleven v4 được ElevenLabs khuyến nghị cho giọng biểu cảm. V4 dùng thẻ chỉ dẫn và dấu câu; không có thanh chỉnh style/tốc độ.'
+  : v3
+   ? 'Eleven v3 hỗ trợ thẻ chỉ dẫn diễn đạt, giới hạn 2.850 ký tự/lần trong ứng dụng.'
+   : 'Flash v2.5 phù hợp văn bản dài, phản hồi nhanh và cho phép chỉnh tốc độ trực tiếp.';
 }
 $ai('aiModel').addEventListener('change',updateAiModelUi);updateAiModelUi();
 $ai('aiTinhDaoPreset').addEventListener('click',()=>{
  $ai('aiVoice').value='3VnrjnYrskPMDsapTr8X';
- $ai('aiModel').value='eleven_v3';
+ $ai('aiModel').value='eleven_v4';
  $ai('aiNarrationStyle').value='serious_documentary';
  $ai('aiStability').value='0.72';$ai('aiStabilityVal').textContent='0.72';
  $ai('aiStyle').value='0.12';$ai('aiStyleVal').textContent='0.12';
@@ -271,6 +276,22 @@ $ai('aiStability').addEventListener('input',e=>$ai('aiStabilityVal').textContent
 $ai('aiStyle').addEventListener('input',e=>$ai('aiStyleVal').textContent=(+e.target.value).toFixed(2));
 
 $ai('aiSpeed').addEventListener('input',e=>$ai('aiSpeedVal').textContent=(+e.target.value).toFixed(2)+'×');
+$ai('aiUsage').addEventListener('click',async()=>{
+ const endpoint=$ai('workerUrl').value.trim().replace(/\/$/,''),token=$ai('accessToken').value.trim(),btn=$ai('aiUsage');
+ if(!endpoint.toLowerCase().startsWith('https://')){aiSay('Hãy nhập URL HTTPS của Cloudflare Worker.','bad');return}
+ if(!token){aiSay('Nhập mã truy cập cá nhân sau khi đã cấu hình Secret trên Cloudflare.','bad');return}
+ btn.disabled=true;btn.textContent='ĐANG KIỂM TRA…';
+ try{
+  const response=await fetch(endpoint+'/usage',{headers:{'Authorization':'Bearer '+token}});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+  if(data.character_count===null||data.character_limit===null)throw new Error('ElevenLabs không trả về hạn mức ký tự.');
+  const used=Number(data.character_count),limit=Number(data.character_limit),remaining=Math.max(0,limit-used);
+  const fmt=n=>Number(n).toLocaleString('vi-VN');
+  aiSay('Gói '+String(data.tier||'').toUpperCase()+' · Đã dùng '+fmt(used)+' / '+fmt(limit)+' credits ước tính theo ký tự · Còn '+fmt(remaining)+'. Hạn mức được lấy trực tiếp từ ElevenLabs.','good');
+ }catch(error){aiSay('Chưa kiểm tra được credits: '+(error.message||error),'bad')}
+ finally{btn.disabled=false;btn.textContent='Kiểm tra credits'}
+});
 $ai('aiHealth').addEventListener('click',async()=>{
  const endpoint=$ai('workerUrl').value.trim().replace(/\/$/,'');
  if(!endpoint.toLowerCase().startsWith('https://')){aiSay('Hãy nhập URL HTTPS của Cloudflare Worker.','bad');return}
@@ -332,7 +353,7 @@ $ai('aiGenerate').addEventListener('click',async()=>{
  if(!accessToken){aiSay('Hãy nhập mã truy cập cá nhân đã cấu hình trên Cloudflare.','bad');return}
  if(!voiceId||!text){aiSay('Hãy nhập Voice ID và nội dung cần đọc.','bad');return}
  if(text.length>30000){aiSay('Văn bản quá dài. Hãy chia thành đoạn dưới 30.000 ký tự.','bad');return}
- if($ai('aiModel').value==='eleven_v3'&&text.length>2850){aiSay('Eleven v3 giới hạn khoảng 3.000 ký tự mỗi yêu cầu. Hãy rút ngắn đoạn này hoặc chuyển sang Flash v2.5 để đọc văn bản dài.','bad');return}
+ if($ai('aiModel').value==='eleven_v3'&&text.length>2850){aiSay('Eleven v3 giới hạn 2.850 ký tự mỗi yêu cầu. Hãy chia nhỏ đoạn này hoặc chuyển sang Eleven v4 / Flash v2.5.','bad');return}
  btn.disabled=true;btn.textContent='ĐANG TẠO GIỌNG AI…';aiSay('Đang gửi văn bản tới máy chủ AI. Vui lòng chờ…');
  try{
   const res=await fetch(endpoint+'/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({text,voice_id:voiceId,model_id:$ai('aiModel').value,narration_style:$ai('aiNarrationStyle')?.value||'natural',voice_settings:{stability:+$ai('aiStability').value,style:+$ai('aiStyle').value,speed:+$ai('aiSpeed').value}})});
