@@ -56,12 +56,14 @@ jobs:
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
           worker = Path("worker.js").read_text(encoding="utf-8")
-          for item in ["aiHealth", "aiLoadVoices", "aiVoiceSelect", "aiGenerate", "aiDownload", "refreshVoices", "previewLocal", "importText", "exportText", "installApp"]:
+          for item in ["aiHealth", "aiLoadVoices", "aiVoiceSelect", "aiGenerate", "aiDownload", "refreshVoices", "previewLocal", "importText", "exportText", "installApp", "aiTinhDaoPreset", "aiModel", "aiNarrationStyle"]:
               assert f'id="{item}"' in html, f"Missing HTML control: {item}"
           for route in ['"/health"', '"/voices"', '"/tts"']:
               assert route in worker, f"Missing Worker route: {route}"
           assert "NamMinh" in html, "Missing Windows Edge natural voice guidance"
           assert "voices=all.filter(v=>/^vi" in html, "Local voice list must filter Vietnamese only"
           assert "beforeinstallprompt" in html, "Missing PWA install prompt"
+          assert 'eleven_v3' in html and 'serious_documentary' in worker, "Missing expressive Tinh Dao-style preset"
+          assert 'voiceSettings.speed' in worker and 'modelId === "eleven_flash_v2_5"' in worker, "Model-specific speed handling missing"
           print("Required Windows desktop, Vietnamese voice, AI controls and endpoints OK")
           PY
