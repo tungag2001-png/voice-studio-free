@@ -1,4 +1,4 @@
-name = "voice-studio-ai"
+name = "voice-studio-free"
 main = "worker.js"
 compatibility_date = "2026-12-21"
 workers_dev = true
