@@ -24,9 +24,11 @@
 <p class="hint">Giọng mặc định: <strong>Tung Dang</strong> · Nam miền Bắc · trầm ấm, vang; phù hợp giọng kể chuyện và đọc nội dung dài. Bạn có thể đổi giọng sau khi tải danh sách.</p>
 <div class="buttons" style="margin:0 0 12px">
   <button id="aiWarmPreset" type="button">Đặt giọng nam trầm ấm</button>
+  <button id="aiPreview" type="button">Nghe thử giọng · đoạn mẫu</button>
   <button id="aiHealth" type="button">Kiểm tra máy chủ</button>
   <button id="aiLoadVoices" type="button">Tải giọng tiếng Việt</button>
 </div>
+<p class="hint">Đoạn nghe thử khoảng 150 ký tự, chỉ tiêu thụ một lượng credits nhỏ. Hãy nghe và chọn giọng phù hợp trước khi chuyển văn bản dài.</p>
 <select id="aiVoiceSelect" aria-label="Chọn giọng AI tiếng Việt" style="margin:0 0 12px"><option value="">Hoặc tải danh sách giọng có sẵn</option></select>
 <audio id="aiVoicePreview" class="hidden" controls playsinline style="width:100%;margin:0 0 12px"></audio>
 <label for="aiModel">Mô hình giọng đọc</label>
@@ -73,6 +75,26 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 const $ai=id=>document.getElementById(id),aiStatus=$ai('aiStatus'),aiAudio=$ai('aiAudio'),aiDownload=$ai('aiDownload');let aiUrl=null;
 function aiSay(msg,kind=''){aiStatus.textContent=msg;aiStatus.className='status'+(kind?' '+kind:'')}
 ['workerUrl','aiVoice'].forEach(id=>{const el=$ai(id);const fallback=id==='workerUrl'?'https://voice-studio-free.tungag2001.workers.dev':'3VnrjnYrskPMDsapTr8X';try{const saved=localStorage.getItem('vs_'+id);el.value=saved||fallback;el.addEventListener('change',()=>localStorage.setItem('vs_'+id,el.value.trim()))}catch(e){el.value=fallback}});
+$ai('aiPreview').addEventListener('click',async()=>{
+ const endpoint=$ai('workerUrl').value.trim().replace(/\/$/,''),voiceId=$ai('aiVoice').value.trim(),accessToken=$ai('accessToken').value.trim(),btn=$ai('aiPreview');
+ const sample='Chào bạn. Có những điều trong cuộc sống không cần nói quá nhanh. Hãy để từng câu chữ được cất lên rõ ràng, bình tĩnh và chân thành, như một người kể chuyện đang ngồi đối diện bạn.';
+ if(!endpoint.toLowerCase().startsWith('https://')){aiSay('Chưa có địa chỉ HTTPS của Worker.','bad');return}
+ if(!accessToken){aiSay('Hãy nhập mã truy cập cá nhân trong Cloudflare.','bad');return}
+ if(!voiceId){aiSay('Chưa chọn Voice ID. Hãy dùng giọng mặc định hoặc tải danh sách giọng.','bad');return}
+ btn.disabled=true;btn.textContent='ĐANG TẠO MẪU…';aiSay('Đang tạo đoạn nghe thử ngắn…');
+ try{
+  const response=await fetch(endpoint+'/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({text:sample,voice_id:voiceId,voice_settings:{stability:+$ai('aiStability').value,style:+$ai('aiStyle').value,speed:+$ai('aiSpeed').value}})});
+  if(!response.ok){let message='';try{const data=await response.json();message=data.error||JSON.stringify(data)}catch(error){message=(await response.text()).slice(0,400)}throw new Error('Máy chủ trả lỗi '+response.status+': '+message)}
+  const blob=await response.blob();if(!blob.size)throw new Error('Tệp nghe thử rỗng.');
+  if(aiUrl)URL.revokeObjectURL(aiUrl);
+  aiUrl=URL.createObjectURL(new Blob([blob],{type:'audio/mpeg'}));
+  aiAudio.src=aiUrl;aiAudio.classList.remove('hidden');aiDownload.classList.remove('hidden');
+  aiDownload.onclick=()=>{const link=document.createElement('a');link.href=aiUrl;link.download='voice-studio-nghe-thu.mp3';document.body.appendChild(link);link.click();link.remove()};
+  aiSay('Đã tạo mẫu thử. Hãy nghe để đánh giá độ trầm, độ ấm và cách phát âm.','good');
+  try{await aiAudio.play()}catch(error){aiSay('Đã tạo mẫu thử. Nhấn Play ở khung âm thanh để nghe.','good')}
+ }catch(error){aiSay(error.message||String(error),'bad')}
+ finally{btn.disabled=false;btn.textContent='Nghe thử giọng · đoạn mẫu'}
+});
 $ai('aiWarmPreset').addEventListener('click',()=>{
  $ai('aiVoice').value='3VnrjnYrskPMDsapTr8X';
  $ai('aiStability').value='0.55';$ai('aiStabilityVal').textContent='0.55';
