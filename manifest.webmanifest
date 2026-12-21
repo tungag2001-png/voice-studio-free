@@ -1,1 +1,11 @@
-{"name":"VOICE STUDIO FREE","short_name":"Voice Studio","start_url":"./","display":"standalone","background_color":"#111018","theme_color":"#111018","lang":"vi","description":"Công cụ đọc văn bản tiếng Việt miễn phí bằng giọng có sẵn trên thiết bị."}
+{
+  "name": "VOICE STUDIO FREE – Vietnamese TTS",
+  "short_name": "Voice Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111018",
+  "theme_color": "#111018",
+  "lang": "vi",
+  "description": "Ứng dụng chuyển văn bản tiếng Việt thành giọng nói trên Windows 10, Microsoft Edge và iPhone.",
+  "scope": "./"
+}
