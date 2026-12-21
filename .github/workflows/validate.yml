@@ -1,0 +1,64 @@
+name: Validate Voice Studio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate package and Wrangler config
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
+          python - <<'PY'
+          import tomllib
+          with open("wrangler.toml", "rb") as f:
+              cfg = tomllib.load(f)
+          assert cfg["name"] == "voice-studio-free", cfg
+          assert cfg["main"] == "worker.js", cfg
+          print("Wrangler configuration OK")
+          PY
+
+      - name: Check Worker JavaScript syntax
+        run: node --input-type=module --check < worker.js
+
+      - name: Check inline browser JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          blocks = re.findall(r"<script>(.*?)</script>", html, flags=re.S | re.I)
+          assert blocks, "No inline scripts found"
+          for i, block in enumerate(blocks):
+              Path(f"/tmp/voice-studio-inline-{i}.js").write_text(block, encoding="utf-8")
+          print(f"Extracted {len(blocks)} inline script(s)")
+          PY
+          for file in /tmp/voice-studio-inline-*.js; do node --check "$file"; done
+
+      - name: Check required AI controls and endpoints
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          worker = Path("worker.js").read_text(encoding="utf-8")
+          for item in ["aiHealth", "aiLoadVoices", "aiVoiceSelect", "aiGenerate", "aiDownload"]:
+              assert f'id="{item}"' in html, f"Missing HTML control: {item}"
+          for route in ['"/health"', '"/voices"', '"/tts"']:
+              assert route in worker, f"Missing Worker route: {route}"
+          print("Required AI controls and endpoints OK")
+          PY
