@@ -70,7 +70,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 <script>
 const $ai=id=>document.getElementById(id),aiStatus=$ai('aiStatus'),aiAudio=$ai('aiAudio'),aiDownload=$ai('aiDownload');let aiUrl=null;
 function aiSay(msg,kind=''){aiStatus.textContent=msg;aiStatus.className='status'+(kind?' '+kind:'')}
-['workerUrl','aiVoice'].forEach(id=>{const el=$ai(id);try{el.value=localStorage.getItem('vs_'+id)||'';el.addEventListener('change',()=>localStorage.setItem('vs_'+id,el.value.trim()))}catch(e){}});
+['workerUrl','aiVoice'].forEach(id=>{const el=$ai(id);try{const saved=localStorage.getItem('vs_'+id);el.value=saved||(id==='workerUrl'?'https://voice-studio-free.tungag2001.workers.dev':'');el.addEventListener('change',()=>localStorage.setItem('vs_'+id,el.value.trim()))}catch(e){if(id==='workerUrl')el.value='https://voice-studio-free.tungag2001.workers.dev'}});
 $ai('aiStability').addEventListener('input',e=>$ai('aiStabilityVal').textContent=(+e.target.value).toFixed(2));
 $ai('aiStyle').addEventListener('input',e=>$ai('aiStyleVal').textContent=(+e.target.value).toFixed(2));
 
