@@ -5,13 +5,33 @@
 <meta name="theme-color" content="#111018"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Voice Studio">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><title>VOICE STUDIO FREE</title>
 <style>
-:root{color-scheme:dark;--bg:#111018;--panel:#1d1b29;--line:#393548;--muted:#b5afc5;--accent:#b99aff;--fg:#f8f6ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(155deg,#21172e,#101018 60%);color:var(--fg);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:22px 15px calc(35px + env(safe-area-inset-bottom))}header{display:flex;gap:12px;align-items:center;margin:8px 3px 22px}.logo{width:48px;height:48px;border-radius:15px;background:#35264b;display:grid;place-items:center;font-size:25px}h1{font-size:21px;margin:0}header p,.hint,footer{color:var(--muted)}header p{margin:4px 0;font-size:13px}.card{background:#1d1b29;border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0}h2{font-size:16px;margin:0 0 12px}textarea{display:block;width:100%;min-height:210px;resize:vertical;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:13px;padding:13px;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}select{width:100%;background:#111018;color:var(--fg);padding:13px;border:1px solid var(--line);border-radius:12px;font-size:15px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:13px 0 7px}label{font-size:14px}output{color:var(--accent);font-size:13px}input[type=range]{width:100%;accent-color:var(--accent)}.hint{font-size:13px;line-height:1.5}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}button{border:0;border-radius:13px;padding:14px 10px;background:#302a40;color:white;font-size:15px;font-weight:700}button.primary{grid-column:1/-1;background:var(--accent);color:#171020;padding:17px}button:disabled{opacity:.38}.status{background:#111018;border:1px solid #393548;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.notice{background:#382d1d;border:1px solid #725b2c;color:#ffe1a0;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}.good{background:#183126;border-color:#32634b;color:#b8f2d0}.bad{background:#3b2025;border-color:#713a43;color:#ffc4cb}footer{text-align:center;font-size:12px;line-height:1.6;padding:12px 5px}.hidden{display:none!important}
+:root{color-scheme:dark;--bg:#111018;--panel:#1d1b29;--line:#393548;--muted:#b5afc5;--accent:#b99aff;--fg:#f8f6ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(155deg,#21172e,#101018 60%);color:var(--fg);font:16px "Segoe UI",Arial,sans-serif}main{max-width:1040px;margin:auto;padding:22px 15px calc(35px + env(safe-area-inset-bottom))}header{display:flex;gap:12px;align-items:center;margin:8px 3px 22px}.logo{width:48px;height:48px;border-radius:15px;background:#35264b;display:grid;place-items:center;font-size:25px}h1{font-size:21px;margin:0}header p,.hint,footer{color:var(--muted)}header p{margin:4px 0;font-size:13px}.card{background:#1d1b29;border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0}h2{font-size:16px;margin:0 0 12px}textarea{display:block;width:100%;min-height:210px;resize:vertical;background:#111018;color:var(--fg);border:1px solid var(--line);border-radius:13px;padding:13px;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}select{width:100%;background:#111018;color:var(--fg);padding:13px;border:1px solid var(--line);border-radius:12px;font-size:15px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:13px 0 7px}label{font-size:14px}output{color:var(--accent);font-size:13px}input[type=range]{width:100%;accent-color:var(--accent)}.hint{font-size:13px;line-height:1.5}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}button{border:0;border-radius:13px;padding:14px 10px;background:#302a40;color:white;font-size:15px;font-weight:700}button.primary{grid-column:1/-1;background:var(--accent);color:#171020;padding:17px}button:disabled{opacity:.38}.status{background:#111018;border:1px solid #393548;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.notice{background:#382d1d;border:1px solid #725b2c;color:#ffe1a0;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}.good{background:#183126;border-color:#32634b;color:#b8f2d0}.bad{background:#3b2025;border-color:#713a43;color:#ffc4cb}footer{text-align:center;font-size:12px;line-height:1.6;padding:12px 5px}.hidden{display:none!important}
 </style></head>
 <body><main>
-<header><div class="logo">♫</div><div><h1>VOICE STUDIO FREE</h1><p>Đọc miễn phí trên iPhone · Có thêm chế độ AI xuất MP3</p></div></header>
+<header><div class="logo">♫</div><div><h1>VOICE STUDIO FREE</h1><p>Đọc tiếng Việt trên Windows 10, laptop và iPhone · Có chế độ AI xuất MP3</p></div></header>
 <div id="previewWarn" class="notice hidden">Bạn đang mở bản xem trước trong một ứng dụng. Hãy mở website đã xuất bản bằng Safari để dùng chức năng đọc.</div>
 <section class="card"><h2>01 · Nội dung cần đọc</h2><textarea id="text" maxlength="30000">Có những lúc trong cuộc đời, chúng ta cần chậm lại một chút. Không phải để bỏ cuộc, mà để nhìn lại con đường mình đã đi qua. Bởi đôi khi, điều quý giá nhất không phải là đi nhanh đến đâu, mà là hiểu được mình thực sự muốn gì.</textarea><div class="row"><span class="hint">Văn bản xử lý trên thiết bị</span><output id="count">Đang khởi tạo…</output></div></section>
-<section class="card"><h2>02 · Giọng đọc miễn phí trên iPhone</h2><select id="voice"><option value="">Đang tải giọng đọc…</option></select><p class="hint">Ưu tiên giọng tiếng Việt. Chất lượng phụ thuộc giọng được cài trong iOS. Vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc để tải thêm giọng.</p></section>
+<section class="card"><h2>02 · Giọng đọc tiếng Việt miễn phí trên máy</h2>
+<select id="voice"><option value="">Đang kiểm tra giọng tiếng Việt…</option></select>
+<div class="buttons" style="margin-top:10px">
+<button id="refreshVoices" type="button">↻ Tải lại danh sách giọng</button>
+<button id="previewLocal" type="button">▶ Nghe thử giọng Việt</button>
+</div>
+<p id="voiceHelp" class="hint" aria-live="polite">Ứng dụng chỉ hiển thị giọng có mã ngôn ngữ tiếng Việt (vi-VN), không tự chọn nhầm giọng tiếng Anh.</p>
+<div id="windowsVoiceHelp" class="notice hidden">
+<strong>Chưa thấy giọng tiếng Việt trên Windows 10?</strong><br>
+Windows 10 có giọng TTS tiếng Việt nam tên <strong>An</strong>. Hãy cài giọng này:
+<ol style="padding-left:20px;line-height:1.7">
+<li>Nhấn <strong>Windows + Ctrl + N</strong> để mở cài đặt Trình tường thuật.</li>
+<li>Trong phần giọng đọc, chọn <strong>Add legacy voices</strong> (Thêm giọng cũ) để mở cài đặt Speech.</li>
+<li>Trong <strong>Manage voices</strong>, chọn <strong>Add voices</strong>, tìm <strong>Vietnamese / Tiếng Việt</strong> rồi chọn Add.</li>
+<li>Chờ tải xong, đóng và mở lại Chrome/Edge, rồi bấm <strong>Tải lại danh sách giọng</strong> ở trên.</li>
+</ol>
+<a href="ms-settings:speech" style="color:#d9c6ff">Mở cài đặt Speech của Windows</a> ·
+<a href="https://support.microsoft.com/vi-vn/accessibility/windows/narrator/appendix-a-supported-languages-and-voices" target="_blank" rel="noopener" style="color:#d9c6ff">Hướng dẫn Microsoft</a>
+</div>
+<p class="hint" id="iosVoiceHelp">Trên iPhone: vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc → Tiếng Việt để tải giọng, sau đó tải lại trang.</p>
+</section>
 <section class="card" id="aiCard">
 <h2>03 · Giọng AI tự nhiên · Xuất MP3</h2>
 <p class="hint">Kết nối máy chủ AI riêng để tạo giọng tiếng Việt tự nhiên hơn. API key ElevenLabs và mã truy cập được giữ ở máy chủ; không nhập API key vào trang web.</p>
@@ -44,9 +64,9 @@
 <button id="aiDownload" class="hidden" style="width:100%;margin-top:9px">⬇ TẢI MP3</button>
 <p class="notice">Lưu ý: gói ElevenLabs miễn phí chỉ dành cho mục đích phi thương mại và yêu cầu ghi công theo điều khoản của họ. Nếu dùng video kiếm tiền/quảng cáo, hãy kiểm tra giấy phép thương mại trước.</p>
 </section>
-<section class="card"><h2>04 · Tùy chỉnh giọng iPhone</h2><div class="row"><label for="rate">Tốc độ đọc</label><output id="rateVal">0.90×</output></div><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.9"><div class="row"><label for="pitch">Cao độ</label><output id="pitchVal">1.00</output></div><input id="pitch" type="range" min="0.7" max="1.3" step="0.05" value="1"><div class="row"><label for="volume">Âm lượng</label><output id="volumeVal">100%</output></div><input id="volume" type="range" min="0.1" max="1" step="0.05" value="1"></section>
-<section class="card"><h2>05 · Điều khiển giọng iPhone</h2><div class="buttons"><button class="primary" id="play">▶ BẮT ĐẦU ĐỌC</button><button id="pause" disabled>Ⅱ Tạm dừng</button><button id="resume" disabled>▶ Tiếp tục</button><button id="stop" disabled>■ Dừng</button></div><p id="status" class="status" role="status" aria-live="polite">Đang kiểm tra khả năng đọc trên thiết bị…</p></section>
-<footer>Chế độ iPhone miễn phí xử lý trên thiết bị. Chế độ AI cần máy chủ riêng, tài khoản ElevenLabs và Internet. Nội dung AI được gửi tới ElevenLabs để tổng hợp giọng.</footer>
+<section class="card"><h2>04 · Tùy chỉnh giọng đọc thiết bị</h2><div class="row"><label for="rate">Tốc độ đọc</label><output id="rateVal">0.90×</output></div><input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="0.9"><div class="row"><label for="pitch">Cao độ</label><output id="pitchVal">1.00</output></div><input id="pitch" type="range" min="0.7" max="1.3" step="0.05" value="1"><div class="row"><label for="volume">Âm lượng</label><output id="volumeVal">100%</output></div><input id="volume" type="range" min="0.1" max="1" step="0.05" value="1"></section>
+<section class="card"><h2>05 · Điều khiển giọng đọc</h2><div class="buttons"><button class="primary" id="play">▶ BẮT ĐẦU ĐỌC</button><button id="pause" disabled>Ⅱ Tạm dừng</button><button id="resume" disabled>▶ Tiếp tục</button><button id="stop" disabled>■ Dừng</button></div><p id="status" class="status" role="status" aria-live="polite">Đang kiểm tra khả năng đọc trên thiết bị…</p></section>
+<footer>Chế độ miễn phí dùng giọng tiếng Việt cài trên thiết bị. Chế độ AI cần máy chủ riêng, tài khoản ElevenLabs và Internet. Nội dung AI được gửi tới ElevenLabs để tổng hợp giọng.</footer>
 </main>
 <script>
 (()=>{'use strict';
@@ -55,16 +75,60 @@ const supported=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in wi
 let synth=supported?window.speechSynthesis:null,voices=[],parts=[],part=0,run=0,watchdog=null;
 function sayStatus(msg,kind=''){status.textContent=msg;status.className='status'+(kind?' '+kind:'')}
 function updateCount(){$('count').textContent=$('text').value.length.toLocaleString('vi-VN')+' ký tự'}
-function refreshVoices(){if(!synth)return;voices=synth.getVoices()||[];const sel=$('voice'),old=sel.value;sel.innerHTML='';const vi=voices.filter(v=>(v.lang||'').toLowerCase().startsWith('vi'));const arr=vi.length?vi:voices;if(!arr.length){sel.add(new Option('Chưa nhận được giọng đọc',''));sayStatus('Trình duyệt chưa trả về danh sách giọng. Hãy mở bằng Safari, chờ vài giây rồi tải lại trang.','bad');return}arr.forEach(v=>sel.add(new Option(`${v.name} · ${v.lang}`,v.voiceURI)));if(old&&arr.some(v=>v.voiceURI===old))sel.value=old;else sel.selectedIndex=0;sayStatus(vi.length?`Đã nạp ${vi.length} giọng tiếng Việt. Nhấn Bắt đầu đọc để thử.`:`Đã nạp ${voices.length} giọng, nhưng không thấy giọng tiếng Việt. Hãy cài giọng Tiếng Việt trên iPhone trước khi đọc.`,vi.length?'good':'bad')}
+function refreshVoices(){
+ if(!synth)return;
+ const all=synth.getVoices()||[];
+ voices=all.filter(v=>/^vi([_-]|$)/i.test((v.lang||'').trim()));
+ const sel=$('voice'),old=sel.value;sel.innerHTML='';
+ if(!voices.length){
+  sel.add(new Option('Chưa cài hoặc trình duyệt chưa nhận giọng tiếng Việt',''));
+  $('previewLocal').disabled=true;
+  const isWindows=/Windows/i.test(navigator.userAgent);
+  $('windowsVoiceHelp').classList.toggle('hidden',!isWindows);
+  $('iosVoiceHelp').classList.toggle('hidden',isWindows);
+  $('voiceHelp').textContent=isWindows
+   ? 'Máy hiện chưa cung cấp giọng vi-VN cho trình duyệt. Cài giọng Microsoft An theo hướng dẫn bên dưới, đóng hẳn rồi mở lại Chrome/Edge và tải lại danh sách.'
+   : 'Thiết bị chưa cung cấp giọng vi-VN. Trên iPhone hãy tải giọng Tiếng Việt trong Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc.';
+  sayStatus('Chưa tìm thấy giọng tiếng Việt. Ứng dụng đã khóa việc đọc bằng giọng tiếng Anh để tránh phát âm sai.','bad');
+  return;
+ }
+ voices.sort((a,b)=>{
+  const an=/\bAn\b/i.test(a.name)?-1:0;
+  const bn=/\bAn\b/i.test(b.name)?-1:0;
+  return an-bn || a.name.localeCompare(b.name);
+ });
+ voices.forEach(v=>sel.add(new Option(`${v.name} · ${v.lang}`,v.voiceURI)));
+ if(old&&voices.some(v=>v.voiceURI===old))sel.value=old;
+ else sel.selectedIndex=0;
+ $('previewLocal').disabled=false;
+ $('windowsVoiceHelp').classList.add('hidden');$('iosVoiceHelp').classList.add('hidden');
+ $('voiceHelp').textContent=`Đã nhận ${voices.length} giọng tiếng Việt trên thiết bị. Chọn giọng và nhấn Nghe thử trước khi đọc văn bản dài.`;
+ sayStatus(`Đã nhận ${voices.length} giọng tiếng Việt. Sẵn sàng đọc.`,'good');
+}
 function setButtons(active,paused=false){$('pause').disabled=!active||paused;$('resume').disabled=!active||!paused;$('stop').disabled=!active}
 function splitText(s,max=180){const sentences=s.replace(/\s+/g,' ').match(/[^.!?。！？]+[.!?。！？]?/g)||[s];let out=[],buf='';for(let sentence of sentences){sentence=sentence.trim();if(!sentence)continue;while(sentence.length>max){if(buf){out.push(buf);buf=''}let cut=sentence.lastIndexOf(' ',max);if(cut<50)cut=max;out.push(sentence.slice(0,cut).trim());sentence=sentence.slice(cut).trim()}if((buf+' '+sentence).trim().length>max&&buf){out.push(buf);buf=sentence}else buf=(buf+' '+sentence).trim()}if(buf)out.push(buf);return out}
-function selectedVoice(){return voices.find(v=>v.voiceURI===$('voice').value)||voices.find(v=>(v.lang||'').toLowerCase().startsWith('vi'))||null}
+function selectedVoice(){return voices.find(v=>v.voiceURI===$('voice').value)||null}
 function finish(id,msg,kind=''){if(id!==run)return;clearTimeout(watchdog);setButtons(false);sayStatus(msg,kind)}
-function speakNext(id){if(id!==run)return;if(part>=parts.length){finish(id,'Đã đọc xong toàn bộ nội dung.','good');return}const u=new SpeechSynthesisUtterance(parts[part]),v=selectedVoice();if(!v){finish(id,'Không có giọng đọc khả dụng. Hãy cài giọng tiếng Việt trong Cài đặt iPhone.','bad');return}u.voice=v;u.lang=v.lang||'vi-VN';u.rate=+$('rate').value;u.pitch=+$('pitch').value;u.volume=+$('volume').value;let didStart=false;u.onstart=()=>{didStart=true;clearTimeout(watchdog);sayStatus(`Đang đọc đoạn ${part+1}/${parts.length} · ${v.name}`)};u.onend=()=>{if(id!==run)return;clearTimeout(watchdog);part++;speakNext(id)};u.onerror=e=>{if(id===run)finish(id,`iPhone không phát được giọng đọc (${e.error||'lỗi không xác định'}). Hãy thử tải giọng tiếng Việt khác và mở bằng Safari.`,'bad')};synth.speak(u);watchdog=setTimeout(()=>{if(id===run&&!didStart&&synth.pending){synth.cancel();finish(id,'Lệnh đọc không được iPhone tiếp nhận. Hãy mở bằng Safari thật rồi thử lại.','bad')}},5000)}
+function speakNext(id){if(id!==run)return;if(part>=parts.length){finish(id,'Đã đọc xong toàn bộ nội dung.','good');return}const u=new SpeechSynthesisUtterance(parts[part]),v=selectedVoice();if(!v){finish(id,'Không có giọng đọc khả dụng. Hãy cài giọng tiếng Việt trong Cài đặt iPhone.','bad');return}u.voice=v;u.lang=v.lang||'vi-VN';u.rate=+$('rate').value;u.pitch=+$('pitch').value;u.volume=+$('volume').value;let didStart=false;u.onstart=()=>{didStart=true;clearTimeout(watchdog);sayStatus(`Đang đọc đoạn ${part+1}/${parts.length} · ${v.name}`)};u.onend=()=>{if(id!==run)return;clearTimeout(watchdog);part++;speakNext(id)};u.onerror=e=>{if(id===run)finish(id,`Thiết bị không phát được giọng đọc (${e.error||'lỗi không xác định'}). Hãy thử tải giọng tiếng Việt khác và mở bằng Safari.`,'bad')};synth.speak(u);watchdog=setTimeout(()=>{if(id===run&&!didStart&&synth.pending){synth.cancel();finish(id,'Lệnh đọc không được iPhone tiếp nhận. Hãy mở bằng Safari thật rồi thử lại.','bad')}},5000)}
 $('text').addEventListener('input',updateCount);updateCount();
 [['rate','rateVal',v=>(+v).toFixed(2)+'×'],['pitch','pitchVal',v=>(+v).toFixed(2)],['volume','volumeVal',v=>Math.round(v*100)+'%']].forEach(([id,out,fmt])=>$(id).addEventListener('input',e=>$(out).textContent=fmt(e.target.value)));
-if(!supported){$('previewWarn').classList.remove('hidden');sayStatus('Trình duyệt hiện tại không hỗ trợ Speech Synthesis. Hãy mở Safari trên iPhone.','bad')}else{refreshVoices();if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,500);setTimeout(refreshVoices,1500)}
-$('play').addEventListener('click',()=>{if(!supported){sayStatus('Không hỗ trợ đọc ở môi trường này. Mở bằng Safari trên iPhone.','bad');return}const txt=$('text').value.trim();if(!txt){sayStatus('Bạn chưa nhập văn bản.','bad');return}if(!voices.length)refreshVoices();const v=selectedVoice();if(!v){sayStatus('Chưa có giọng đọc. Vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc, tải giọng Tiếng Việt, rồi quay lại Safari.','bad');return}run++;const id=run;clearTimeout(watchdog);synth.cancel();try{synth.resume()}catch(e){}parts=splitText(txt);part=0;setButtons(true);sayStatus('Đang khởi động giọng đọc…');speakNext(id)});
+if(!supported){$('previewWarn').classList.remove('hidden');sayStatus('Trình duyệt hiện tại không hỗ trợ đọc văn bản. Hãy dùng Chrome, Edge hoặc Safari bản mới.','bad')}else{
+ refreshVoices();
+ if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=refreshVoices;
+ let voicePolls=0;
+ const voicePoll=()=>{refreshVoices();if(!voices.length&&voicePolls++<12)setTimeout(voicePoll,700)};
+ setTimeout(voicePoll,250);
+}
+$('refreshVoices').addEventListener('click',()=>{refreshVoices();if(!voices.length)sayStatus('Vẫn chưa thấy giọng vi-VN. Trên Windows 10 hãy cài giọng An, sau đó đóng hoàn toàn và mở lại trình duyệt.','bad')});
+$('previewLocal').addEventListener('click',()=>{
+ const v=selectedVoice();
+ if(!v){sayStatus('Chưa có giọng tiếng Việt để nghe thử. Hãy cài giọng tiếng Việt trên máy rồi tải lại danh sách.','bad');return}
+ const u=new SpeechSynthesisUtterance('Xin chào. Đây là giọng đọc tiếng Việt trên thiết bị của bạn. Hãy nghe thử cách phát âm trước khi đọc văn bản dài.');
+ u.voice=v;u.lang=v.lang||'vi-VN';u.rate=+$('rate').value;u.pitch=+$('pitch').value;u.volume=+$('volume').value;
+ u.onerror=e=>sayStatus('Không phát được giọng '+v.name+': '+e.error,'bad');
+ synth.cancel();synth.speak(u);sayStatus('Đang nghe thử: '+v.name);
+});
+$('play').addEventListener('click',()=>{if(!supported){sayStatus('Không hỗ trợ đọc ở môi trường này. Dùng Chrome, Edge hoặc Safari bản mới.','bad');return}const txt=$('text').value.trim();if(!txt){sayStatus('Bạn chưa nhập văn bản.','bad');return}if(!voices.length)refreshVoices();const v=selectedVoice();if(!v){sayStatus('Chưa có giọng đọc. Vào Cài đặt → Trợ năng → Nội dung được đọc → Giọng đọc, tải giọng Tiếng Việt, rồi tải lại trang.','bad');return}run++;const id=run;clearTimeout(watchdog);synth.cancel();try{synth.resume()}catch(e){}parts=splitText(txt);part=0;setButtons(true);sayStatus('Đang khởi động giọng đọc…');speakNext(id)});
 $('pause').addEventListener('click',()=>{if(synth&&synth.speaking){synth.pause();setButtons(true,true);sayStatus('Đã tạm dừng.')}});
 $('resume').addEventListener('click',()=>{if(synth){synth.resume();setButtons(true);sayStatus('Đang tiếp tục…')}});
 $('stop').addEventListener('click',()=>{run++;clearTimeout(watchdog);if(synth)synth.cancel();setButtons(false);sayStatus('Đã dừng đọc.','good')});
