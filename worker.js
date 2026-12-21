@@ -130,18 +130,32 @@ export default {
       return json({ error: "Voice ID không hợp lệ." }, 400, headers);
     }
 
+    const modelId = body.model_id === "eleven_v3" ? "eleven_v3" : "eleven_flash_v2_5";
+    const narrationStyle = body.narration_style === "serious_documentary" ? "serious_documentary" : "natural";
+    if (modelId === "eleven_v3" && text.length > 2850) {
+      return json({ error: "Eleven v3 phù hợp đoạn ngắn và giới hạn khoảng 3.000 ký tự mỗi lần. Hãy chia nhỏ văn bản hoặc chọn Flash v2.5." }, 400, headers);
+    }
+
     const settings = body.voice_settings || {};
+    // Use a generic delivery direction, not a voice clone or an imitation of a specific speaker.
+    const ttsText = modelId === "eleven_v3" && narrationStyle === "serious_documentary"
+      ? "[Low, steady, serious documentary narration. Deliberate pacing, precise emphasis, restrained urgency.] " + text
+      : text;
+    const voiceSettings = {
+      stability: clamp01(settings.stability, 0.55),
+      similarity_boost: 0.85,
+      style: clamp01(settings.style, 0.05),
+      use_speaker_boost: true
+    };
+    // Eleven v3 does not support the speed setting. Flash v2.5 does.
+    if (modelId === "eleven_flash_v2_5") {
+      voiceSettings.speed = Math.min(1.2, Math.max(0.7, Number.isFinite(Number(settings.speed)) ? Number(settings.speed) : 0.93));
+    }
     const payload = {
-      text,
-      model_id: "eleven_flash_v2_5",
+      text: ttsText,
+      model_id: modelId,
       language_code: "vi",
-      voice_settings: {
-        stability: clamp01(settings.stability, 0.55),
-        similarity_boost: 0.85,
-        style: clamp01(settings.style, 0.05),
-        speed: Math.min(1.2, Math.max(0.7, Number.isFinite(Number(settings.speed)) ? Number(settings.speed) : 0.93)),
-        use_speaker_boost: true
-      }
+      voice_settings: voiceSettings
     };
 
     try {
