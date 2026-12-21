@@ -1,62 +1,51 @@
-# Voice Studio — triển khai chế độ AI
+# Voice Studio – Windows 10, iPhone và AI MP3
 
-Website chính vẫn được xuất bản bằng GitHub Pages. Chế độ đọc miễn phí dùng giọng có sẵn trên thiết bị; chế độ AI dùng Cloudflare Worker làm cổng bảo vệ API key trước khi gọi ElevenLabs.
+## Mở và cài ứng dụng trên laptop Windows 10
 
-## Cấu hình Cloudflare Builds
+1. Mở **Microsoft Edge** (khuyến nghị) và vào https://tungag2001-png.github.io/voice-studio-free/.
+2. Nếu thấy nút **Cài ứng dụng lên máy**, nhấn nút và xác nhận Install.
+3. Nếu không thấy nút, mở menu Edge **… → Apps → Install this site as an app**.
+4. Ứng dụng sẽ có cửa sổ riêng trong Start Menu. Có thể ghim vào Taskbar.
 
-Repository: `tungag2001-png/voice-studio-free`, branch `main`.
+Ứng dụng dùng Web Speech API. Trên Microsoft Edge, ưu tiên giọng Việt tự nhiên **Microsoft NamMinh Online (Natural)** nếu trình duyệt trả về giọng này; **HoaiMy Online (Natural)** là lựa chọn nữ. Edge có thể cung cấp các giọng online này khi có Internet. Chrome/Firefox có thể không liệt kê các giọng Edge Natural.
 
-- Project / Worker name: **voice-studio-free** (phải khớp chính xác với `name` trong `wrangler.toml`).
-- Root directory: `/`
-- Build command: để trống (dự án Worker không cần build step riêng).
-- Deploy command: `npx wrangler deploy`
-- Preview command: `npx wrangler preview`
+### Nếu Edge chưa có giọng tiếng Việt
 
-Không thêm `worker.js` vào cuối lệnh deploy; Wrangler đọc entrypoint từ `wrangler.toml`. Trong Cloudflare Workers Builds, Wrangler dùng phiên bản khai báo trong `package.json`.
+- Vào **Start → Settings → Time & Language → Language → Add a preferred language → Vietnamese**.
+- Chọn **Options** và cài thành phần Speech/giọng nói nếu Windows hiển thị.
+- Có thể cài giọng hệ thống **An** qua Narrator Settings: **Windows + Ctrl + N → Add legacy voices → Manage voices → Add voices → Vietnamese**.
+- Đóng hẳn trình duyệt, mở lại trang và nhấn **Tải lại danh sách giọng**.
 
-## Thêm hai Secret ở runtime
+Tham khảo Microsoft: https://support.microsoft.com/vi-vn/accessibility/windows/narrator/appendix-a-supported-languages-and-voices
 
-Cloudflare Dashboard → Workers & Pages → `voice-studio-free` → Settings → Variables and Secrets → Add → chọn **Secret**:
+## Các chức năng miễn phí trên máy
 
-1. `ELEVENLABS_API_KEY`: API key của tài khoản ElevenLabs.
-2. `VOICE_STUDIO_ACCESS_TOKEN`: một chuỗi bí mật ngẫu nhiên do bạn tạo, tối thiểu 32 ký tự.
+- Đọc văn bản với giọng tiếng Việt đã cài/được Edge cung cấp.
+- Tạm dừng, tiếp tục, dừng; chỉnh tốc độ, cao độ, âm lượng.
+- Mở tệp TXT/MD và lưu văn bản ra TXT.
+- Đọc miễn phí bằng Speech Synthesis không gửi văn bản lên máy chủ. Chức năng đọc tại máy không xuất MP3; MP3 nằm trong chế độ AI.
 
-Không đặt hai giá trị này trong GitHub hoặc trong mã HTML. Sau khi thêm Secret, redeploy Worker để chắc chắn phiên bản mới nhận được binding.
+## Chế độ AI tạo MP3
 
-## Kết nối từ website
+Website dùng Cloudflare Worker làm cổng bảo vệ API key. Thêm 2 Secret trong Worker Settings → Variables and Secrets:
 
-Mở https://tungag2001-png.github.io/voice-studio-free/:
+- **ELEVENLABS_API_KEY**: API key riêng của tài khoản ElevenLabs.
+- **VOICE_STUDIO_ACCESS_TOKEN**: tự tạo chuỗi ngẫu nhiên tối thiểu 32 ký tự.
 
-1. Nhập URL Worker có dạng `https://voice-studio-free.<subdomain>.workers.dev`.
-2. Nhập mã `VOICE_STUDIO_ACCESS_TOKEN` vào ô mã truy cập.
-3. Nhấn **Kiểm tra máy chủ**. Khi cả hai Secret đã được cấu hình, trạng thái sẽ báo kết nối thành công.
-4. Ứng dụng mặc định chọn **Tung Dang** (giọng nam miền Bắc, trầm ấm) với Voice ID `3VnrjnYrskPMDsapTr8X`. Nhấn **Tải giọng tiếng Việt** để xem giọng tài khoản bạn được phép dùng và đổi giọng nếu muốn.
-5. Nhập văn bản và nhấn **TẠO GIỌNG AI MP3**.
+Không đưa các khóa này vào GitHub, HTML hoặc cuộc trò chuyện. Sau khi thêm Secret, Deploy lại Worker.
 
-## Ghi chú về giọng và hạn mức
+Mở Voice Studio, nhập Access Token vào ô mã truy cập và nhấn **Kiểm tra máy chủ**. Khi cả hai Secret hiện diện, nhấn **Nghe thử giọng** trước; sau đó tạo MP3 dài.
 
-- Worker dùng model `eleven_flash_v2_5`, có hỗ trợ tiếng Việt. Cấu hình khởi đầu cho giọng kể chuyện: stability 0.55, similarity 0.85, style 0.05 và speed 0.93×; đây là mức khởi điểm để thử nghe, không đảm bảo mọi giọng sẽ hợp như nhau.
-- Endpoint giọng dùng `/v2/voices`; quyền truy cập Voice Library có thể khác nhau tùy gói tài khoản. Nếu danh sách API không có giọng bạn muốn, bạn có thể nhập Voice ID của một giọng mà tài khoản được phép dùng.
-- Gói miễn phí của ElevenLabs hiện hiển thị 10.000 credits/tháng nhưng không có giấy phép thương mại. Nội dung đăng chia sẻ từ gói miễn phí phải ghi công ElevenLabs theo điều khoản của họ. Kiểm tra trang giá và điều khoản trước khi sử dụng cho mục đích kiếm tiền, quảng cáo hoặc khách hàng.
-- Văn bản được gửi qua Worker tới ElevenLabs để tổng hợp. Chế độ giọng đọc thiết bị không gửi văn bản lên máy chủ.
-- Worker có kiểm tra Origin và mã truy cập cá nhân, nhưng trước khi chia sẻ với nhiều người cần cấu hình Cloudflare rate limiting cho endpoint `/tts`.
+Giọng mặc định là **Tung Dang**, ID **3VnrjnYrskPMDsapTr8X**. Có thể thay bằng giọng nam khác qua Voice Library nếu tài khoản có quyền sử dụng.
 
-## Chẩn đoán nhanh
+## Chất lượng giọng
 
-- `/health` báo thiếu Secret: thêm đúng tên Secret tại Worker runtime rồi Deploy lại.
-- HTTP 401: mã truy cập nhập trong trang không trùng `VOICE_STUDIO_ACCESS_TOKEN`.
-- HTTP 429: chạm giới hạn tốc độ hoặc hạn mức ElevenLabs.
-- Build fail: kiểm tra tên Worker trong trang Cloudflare có đúng `voice-studio-free`; Deploy command phải là `npx wrangler deploy`; Root directory là `/`.
+Thiết lập khởi đầu cho giọng kể chuyện: stability 0.55, similarity 0.85, style 0.05, speed 0.93×. Hãy nghe đoạn thử trước khi tạo bài dài; chất âm còn phụ thuộc Voice ID và quyền truy cập của tài khoản.
 
+## Chẩn đoán
 
-## Cài giọng tiếng Việt miễn phí trên laptop Windows 10
-
-Windows 10 có giọng TTS tiếng Việt nam tên **An**. Trang Microsoft liệt kê Vietnamese — male voice An. Để cài:
-
-1. Nhấn **Windows + Ctrl + N** để mở Narrator Settings.
-2. Trong mục giọng của Narrator, chọn **Add legacy voices** để mở Speech settings.
-3. Trong **Manage voices**, chọn **Add voices**.
-4. Tìm **Vietnamese / Tiếng Việt**, chọn **Add** và đợi Windows tải xong.
-5. Đóng hẳn Chrome/Edge, mở lại Voice Studio và bấm **Tải lại danh sách giọng**. Ứng dụng chỉ hiện giọng có mã ngôn ngữ `vi`, không tự chuyển sang tiếng Anh khi thiếu giọng Việt.
-
-Tham khảo: https://support.microsoft.com/vi-vn/accessibility/windows/narrator/appendix-a-supported-languages-and-voices
+- Không thấy giọng tiếng Việt: dùng Microsoft Edge, bật Internet, cài Vietnamese Speech trong Windows rồi tải lại danh sách.
+- Worker HTTP 401: Access Token nhập ở trang không khớp Secret.
+- Worker HTTP 503: chưa có Secret ELEVENLABS_API_KEY.
+- HTTP 429: giới hạn tốc độ hoặc credits ElevenLabs đã hết.
+- Chế độ miễn phí trên máy đọc được nhưng không có MP3: đây là giới hạn của Web Speech API; MP3 là chức năng AI.
