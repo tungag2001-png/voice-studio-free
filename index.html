@@ -76,8 +76,8 @@ $ai('aiStyle').addEventListener('input',e=>$ai('aiStyleVal').textContent=(+e.tar
 
 $ai('aiSpeed').addEventListener('input',e=>$ai('aiSpeedVal').textContent=(+e.target.value).toFixed(2)+'×');
 $ai('aiHealth').addEventListener('click',async()=>{
- const endpoint=$ai('workerUrl').value.trim().replace(/\\/$/,'');
- if(!/^https:\\/\\//i.test(endpoint)){aiSay('Hãy nhập URL HTTPS của Cloudflare Worker.','bad');return}
+ const endpoint=$ai('workerUrl').value.trim().replace(/\/$/,'');
+ if(!endpoint.toLowerCase().startsWith('https://')){aiSay('Hãy nhập URL HTTPS của Cloudflare Worker.','bad');return}
  const btn=$ai('aiHealth');btn.disabled=true;btn.textContent='ĐANG KIỂM TRA…';
  try{
   const response=await fetch(endpoint+'/health');
@@ -91,8 +91,8 @@ $ai('aiHealth').addEventListener('click',async()=>{
  finally{btn.disabled=false;btn.textContent='Kiểm tra máy chủ'}
 });
 $ai('aiLoadVoices').addEventListener('click',async()=>{
- const endpoint=$ai('workerUrl').value.trim().replace(/\\/$/,''),token=$ai('accessToken').value.trim(),btn=$ai('aiLoadVoices');
- if(!/^https:\\/\\//i.test(endpoint)){aiSay('Hãy nhập URL HTTPS của Worker trước.','bad');return}
+ const endpoint=$ai('workerUrl').value.trim().replace(/\/$/,''),token=$ai('accessToken').value.trim(),btn=$ai('aiLoadVoices');
+ if(!endpoint.toLowerCase().startsWith('https://')){aiSay('Hãy nhập URL HTTPS của Worker trước.','bad');return}
  if(!token){aiSay('Nhập mã truy cập cá nhân đã tạo trong Cloudflare.','bad');return}
  btn.disabled=true;btn.textContent='ĐANG TẢI…';
  try{
